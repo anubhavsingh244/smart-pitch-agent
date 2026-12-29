@@ -1,7 +1,8 @@
 """Shared fixtures.
 
-Tests that need PostgreSQL read TEST_DATABASE_URL and are skipped when it is unset, so the unit
-tests run anywhere without services or API keys (Requirement 19).
+Tests that need PostgreSQL read TEST_DATABASE_URL and tests that need Redis Stack read
+TEST_REDIS_URL; each is skipped when its variable is unset, so the unit tests run anywhere
+without services or API keys (Requirement 19).
 """
 
 import os
@@ -16,6 +17,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
 from scripts.generate_synthetic_data import generate, write_dataset
+from scripts.seed_db import load_seed_input, seed
 from tests.fakes import FakeEmbedder
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,6 +29,14 @@ def database_url() -> str:
     url = os.environ.get("TEST_DATABASE_URL")
     if not url:
         pytest.skip("TEST_DATABASE_URL is not set; skipping tests that need PostgreSQL")
+    return url
+
+
+@pytest.fixture(scope="session")
+def redis_url() -> str:
+    url = os.environ.get("TEST_REDIS_URL")
+    if not url:
+        pytest.skip("TEST_REDIS_URL is not set; skipping tests that need Redis Stack")
     return url
 
 
@@ -77,6 +87,13 @@ def data_dir(generated_data_dir: Path, tmp_path: Path) -> Path:
     target = tmp_path / "data"
     shutil.copytree(generated_data_dir, target)
     return target
+
+
+@pytest.fixture
+async def seeded_engine(clean_engine: AsyncEngine, data_dir: Path) -> AsyncEngine:
+    """An engine over a database seeded with the full synthetic dataset."""
+    await seed(clean_engine, load_seed_input(data_dir), FakeEmbedder())
+    return clean_engine
 
 
 @pytest.fixture

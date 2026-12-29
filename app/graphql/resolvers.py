@@ -140,6 +140,11 @@ async def get_context(request: Request) -> AsyncIterator[GraphQLContext]:
         yield GraphQLContext(Database(session), services.settings, services.pitch_service)
 
 
+async def list_customers(db: Database, limit: int, offset: int) -> list[models.Customer]:
+    statement = select(models.Customer).order_by(models.Customer.id)
+    return await db.scalars(statement.limit(limit).offset(offset))
+
+
 async def load_customer(db: Database, customer_id: int) -> models.Customer:
     rows = await db.scalars(select(models.Customer).where(models.Customer.id == customer_id))
     if not rows:

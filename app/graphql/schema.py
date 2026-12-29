@@ -3,7 +3,6 @@
 from datetime import date, datetime
 from decimal import Decimal
 from enum import Enum
-from typing import Any
 
 import strawberry
 import structlog
@@ -23,6 +22,7 @@ from app.graphql.resolvers import (
     check_limit,
     eligibility_for,
     get_context,
+    list_customers,
     load_customer,
     load_pitch,
     parse_id,
@@ -293,10 +293,7 @@ class Query:
         check_limit(limit)
         if offset < 0:
             raise BadUserInputError("offset must not be negative.")
-        statement = models.Customer.__table__.select().with_only_columns(models.Customer.id)
-        statement = statement.order_by(models.Customer.id).limit(limit).offset(offset)
-        ids = [row.id for row in await info.context.db.rows(statement)]
-        rows = [await load_customer(info.context.db, customer_id) for customer_id in ids]
+        rows = await list_customers(info.context.db, limit, offset)
         return [customer_type(row, info.context.as_of) for row in rows]
 
     @strawberry.field(description="One customer's profile, advisor, and policies.")
@@ -413,5 +410,5 @@ schema = PitchSchema(
 )
 
 
-def create_graphql_router() -> GraphQLRouter[Any, Any]:
+def create_graphql_router() -> GraphQLRouter:
     return GraphQLRouter(schema, context_getter=get_context, graphql_ide="graphiql")

@@ -3,11 +3,24 @@
 import hashlib
 import math
 import random
-from collections.abc import Iterable, Sequence
+import re
+from collections.abc import Callable, Iterable, Sequence
+from typing import Any
 
+from langchain_core.messages import AIMessage
 from redis.exceptions import ConnectionError as RedisConnectionError
 
+from app.agent.state import DraftCitation, PitchDraft
 from app.models import EMBEDDING_DIM
+
+SOURCE_LINE = re.compile(
+    r"^\[chunk_id=(\d+)\] product_id=(\d+) (\S+) / ([^:]+): (.+)$",
+    re.MULTILINE,
+)
+FIRST_NAME = re.compile(r"^- First name: (\S+)$", re.MULTILINE)
+TOKEN_USAGE = {"input_tokens": 120, "output_tokens": 80, "total_tokens": 200}
+
+Outcome = Callable[[str], PitchDraft | None]
 
 
 def unit_vector(text: str, dim: int = EMBEDDING_DIM) -> list[float]:
@@ -58,7 +71,7 @@ class FakeTextModel:
 
 
 class FakeRedis:
-    """Minimal async Redis stand-in for the embedding cache."""
+    """Minimal async Redis stand-in for the embedding cache and health checks."""
 
     def __init__(self) -> None:
         self.store: dict[str, bytes] = {}
@@ -71,6 +84,9 @@ class FakeRedis:
         self.store[key] = value
         self.expiry[key] = ex
 
+    async def ping(self) -> bool:
+        return True
+
 
 class UnavailableRedis:
     """Async Redis stand-in whose every call fails as if the server were down."""
@@ -80,3 +96,91 @@ class UnavailableRedis:
 
     async def set(self, key: str, value: bytes, ex: int | None = None) -> None:
         raise RedisConnectionError("redis is down")
+
+    async def ping(self) -> bool:
+        raise RedisConnectionError("redis is down")
+
+
+def prompt_text(messages: Sequence[Any]) -> str:
+    return "\n".join(str(content) for _, content in messages)
+
+
+def compliant_draft(prompt: str) -> PitchDraft:
+    """Quote the first retrieved source verbatim and recommend that source's product."""
+    source = SOURCE_LINE.search(prompt)
+    assert source is not None, "the prompt lists no sources"
+    chunk_id, product_id, content = int(source.group(1)), int(source.group(2)), source.group(5)
+    quote = content[:80].strip()
+    first_name = FIRST_NAME.search(prompt)
+    name = first_name.group(1) if first_name else "there"
+    body = (
+        f'Hi {name}, given your goals this option is worth a look: "{quote}" [1]. '
+        "Your advisor can walk you through the details."
+    )
+    return PitchDraft(
+        headline="An option that fits your goals",
+        body=body,
+        recommended_product_ids=[product_id],
+        citations=[DraftCitation(chunk_id=chunk_id, quote=quote)],
+    )
+
+
+def prohibited_draft(prompt: str) -> PitchDraft:
+    draft = compliant_draft(prompt)
+    return draft.model_copy(update={"body": draft.body + " It offers guaranteed returns."})
+
+
+def malformed_output(prompt: str) -> None:
+    return None
+
+
+class ScriptedChatModel:
+    """Fake chat model: each call returns the next scripted outcome (the last one repeats).
+
+    Like a real provider model, it holds the API key, which must never reach state, checkpoints,
+    the database, or logs.
+    """
+
+    def __init__(self, *outcomes: Outcome, api_key: str = "sk-scripted-test-key-000000") -> None:
+        self.outcomes: list[Outcome] = list(outcomes) or [compliant_draft]
+        self.api_key = api_key
+        self.prompts: list[str] = []
+
+    def with_structured_output(self, schema: type, include_raw: bool = False) -> "_Scripted":
+        return _Scripted(self)
+
+
+class _Scripted:
+    def __init__(self, model: ScriptedChatModel) -> None:
+        self.model = model
+
+    async def ainvoke(self, messages: Sequence[Any]) -> dict[str, Any]:
+        prompt = prompt_text(messages)
+        outcomes = self.model.outcomes
+        outcome = outcomes[min(len(self.model.prompts), len(outcomes) - 1)]
+        self.model.prompts.append(prompt)
+        draft = outcome(prompt)
+        raw = AIMessage(content="", usage_metadata=TOKEN_USAGE)
+        if draft is None:
+            error = ValueError("the output was not valid JSON")
+            return {"raw": raw, "parsed": None, "parsing_error": error}
+        return {"raw": raw, "parsed": draft, "parsing_error": None}
+
+
+class ProviderError(Exception):
+    def __init__(self, status_code: int) -> None:
+        super().__init__(f"provider returned HTTP {status_code}")
+        self.status_code = status_code
+
+
+class FailingChatModel:
+    """Fake chat model whose calls fail with a provider HTTP status."""
+
+    def __init__(self, status_code: int) -> None:
+        self.status_code = status_code
+
+    def with_structured_output(self, schema: type, include_raw: bool = False) -> "FailingChatModel":
+        return self
+
+    async def ainvoke(self, messages: Sequence[Any]) -> dict[str, Any]:
+        raise ProviderError(self.status_code)

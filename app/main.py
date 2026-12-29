@@ -49,18 +49,20 @@ class AppServices:
     session_factory: async_sessionmaker[AsyncSession]
     redis: Any
     embedder: Any
-    pitch_service: PitchService
+    pitch_service: Any
 
 
 async def verify_embedding_dimension(engine: AsyncEngine, embedder: Embedder) -> None:
     """Refuse to start when the model and the vector column disagree (Requirement 5.3)."""
     dimension = await asyncio.to_thread(lambda: embedder.dim)
     if dimension != EMBEDDING_DIM:
-        raise RuntimeError(f"Embedding model returns {dimension} dimensions, expected {EMBEDDING_DIM}")
+        message = f"Embedding model returns {dimension} dimensions, expected {EMBEDDING_DIM}"
+        raise RuntimeError(message)
     async with engine.connect() as conn:
         column_type = await conn.scalar(text(EMBEDDING_COLUMN_SQL))
     if column_type != f"vector({dimension})":
-        raise RuntimeError(f"document_chunks.embedding is {column_type}, expected vector({dimension})")
+        message = f"document_chunks.embedding is {column_type}, expected vector({dimension})"
+        raise RuntimeError(message)
 
 
 @asynccontextmanager
