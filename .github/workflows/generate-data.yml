@@ -1,0 +1,45 @@
+# Keeps committed generated artifacts in sync with their sources: uv.lock with pyproject.toml,
+# and data/ with scripts/generate_synthetic_data.py. The generator is deterministic, so a run
+# with unchanged inputs produces no commit.
+name: Generate artifacts
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - pyproject.toml
+      - scripts/generate_synthetic_data.py
+      - .github/workflows/generate-data.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: generate-artifacts
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Lock dependencies
+        run: uv lock
+      - name: Generate synthetic dataset
+        run: python3 scripts/generate_synthetic_data.py --seed 42 --as-of 2025-01-01 --out data
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add uv.lock data
+          if git diff --cached --quiet; then
+            echo "Generated artifacts are up to date."
+            exit 0
+          fi
+          git commit -m "chore: regenerate uv.lock and synthetic data"
+          git pull --rebase origin main
+          git push origin HEAD:main
