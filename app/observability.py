@@ -32,7 +32,9 @@ SENSITIVE_KEYS = frozenset(
         "google_api_key",
     },
 )
-KEY_PATTERN = re.compile(r"\b(?:sk-[A-Za-z0-9_\-]{16,}|gsk_[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_\-]{20,})")
+KEY_PATTERN = re.compile(
+    r"\b(?:sk-[A-Za-z0-9_\-]{16,}|gsk_[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_\-]{20,})",
+)
 REQUEST_ID_PATTERN = re.compile(r"^[A-Za-z0-9._\-]{1,64}$")
 
 # USD per million input and output tokens (published list prices; estimates only).
