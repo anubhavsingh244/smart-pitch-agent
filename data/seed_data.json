@@ -1,0 +1,1658 @@
+{
+  "advisors": [
+    {
+      "advisor_code": "ADV-001",
+      "email": "adv-001@advisors.example.test",
+      "full_name": "Priya Raman",
+      "region": "North"
+    },
+    {
+      "advisor_code": "ADV-002",
+      "email": "adv-002@advisors.example.test",
+      "full_name": "Daniel Okafor",
+      "region": "South"
+    },
+    {
+      "advisor_code": "ADV-003",
+      "email": "adv-003@advisors.example.test",
+      "full_name": "Mei Lin Chen",
+      "region": "East"
+    },
+    {
+      "advisor_code": "ADV-004",
+      "email": "adv-004@advisors.example.test",
+      "full_name": "Lucas Moreau",
+      "region": "West"
+    }
+  ],
+  "customers": [
+    {
+      "advisor_code": "ADV-001",
+      "annual_income": "30000.00",
+      "city": "Lakeside",
+      "customer_ref": "CUST-0001",
+      "date_of_birth": "2007-07-15",
+      "dependents": 1,
+      "email": "noah.dawson.0001@example.test",
+      "financial_goals": [
+        "protect income if unable to work",
+        "start long-term investing"
+      ],
+      "full_name": "Noah Dawson",
+      "marital_status": "single",
+      "occupation": "electrician",
+      "phone": "+1-555-0101",
+      "risk_tier": "LOW"
+    },
+    {
+      "advisor_code": "ADV-002",
+      "annual_income": "30000.00",
+      "city": "Riverton",
+      "customer_ref": "CUST-0002",
+      "date_of_birth": "2007-01-01",
+      "dependents": 3,
+      "email": "caleb.varga.0002@example.test",
+      "financial_goals": [
+        "cover hospital costs",
+        "build an emergency fund"
+      ],
+      "full_name": "Caleb Varga",
+      "marital_status": "married",
+      "occupation": "schoolteacher",
+      "phone": "+1-555-0102",
+      "risk_tier": "LOW"
+    },
+    {
+      "advisor_code": "ADV-003",
+      "annual_income": "15000.00",
+      "city": "Pinecrest",
+      "customer_ref": "CUST-0003",
+      "date_of_birth": "2005-07-15",
+      "dependents": 0,
+      "email": "aarav.castillo.0003@example.test",
+      "financial_goals": [
+        "build an emergency fund",
+        "start long-term investing"
+      ],
+      "full_name": "Aarav Castillo",
+      "marital_status": "single",
+      "occupation": "schoolteacher",
+      "phone": "+1-555-0103",
+      "risk_tier": "LOW"
+    },
+    {
+      "advisor_code": "ADV-004",
+      "annual_income": "14999.99",
+      "city": "Pinecrest",
+      "customer_ref": "CUST-0004",
+      "date_of_birth": "2004-07-15",
+      "dependents": 3,
+      "email": "elena.walsh.0004@example.test",
+      "financial_goals": [
+        "protect income if unable to work",
+        "cover hospital costs"
+      ],
+      "full_name": "Elena Walsh",
+      "marital_status": "married",
+      "occupation": "nurse",
+      "phone": "+1-555-0104",
+      "risk_tier": "LOW"
+    },
+    {
+      "advisor_code": "ADV-001",
+      "annual_income": "52000.00",
+      "city": "Stonebridge",
+      "customer_ref": "CUST-0005",
+      "date_of_birth": "2003-07-15",
+      "dependents": 0,
+      "email": "maya.iyer.0005@example.test",
+      "financial_goals": [
+        "start long-term investing",
+        "protect income if unable to work"
+      ],
+      "full_name": "Maya Iyer",
+      "marital_status": "single",
+      "occupation": "nurse",
+      "phone": "+1-555-0105",
+      "risk_tier": "MEDIUM"
+    },
+    {
+      "advisor_code": "ADV-002",
+      "annual_income": "25000.00",
+      "city": "Riverton",
+      "customer_ref": "CUST-0006",
+      "date_of_birth": "2002-07-15",
+      "dependents": 0,
+      "email": "chloe.garcia.0006@example.test",
+      "financial_goals": [
+        "build an emergency fund",
+        "protect income if unable to work"
+      ],
+      "full_name": "Chloe Garcia",
+      "marital_status": "single",
+      "occupation": "nurse",
+      "phone": "+1-555-0106",
+      "risk_tier": "MEDIUM"
+    },
+    {
+      "advisor_code": "ADV-003",
+      "annual_income": "24999.99",
+      "city": "Riverton",
+      "customer_ref": "CUST-0007",
+      "date_of_birth": "2000-07-15",
+      "dependents": 2,
+      "email": "uma.lambert.0007@example.test",
+      "financial_goals": [
+        "cover hospital costs",
+        "start long-term investing"
+      ],
+      "full_name": "Uma Lambert",
+      "marital_status": "married",
+      "occupation": "software developer",
+      "phone": "+1-555-0107",
+      "risk_tier": "MEDIUM"
+    },
+    {
+      "advisor_code": "ADV-004",
+      "annual_income": "100000.00",
+      "city": "Stonebridge",
+      "customer_ref": "CUST-0008",
+      "date_of_birth": "1999-07-15",
+      "dependents": 1,
+      "email": "caleb.mendes.0008@example.test",
+      "financial_goals": [
+        "start long-term investing",
+        "cover hospital costs"
+      ],
+      "full_name": "Caleb Mendes",
+      "marital_status": "single",
+      "occupation": "schoolteacher",
+      "phone": "+1-555-0108",
+      "risk_tier": "HIGH"
+    },
+    {
+      "advisor_code": "ADV-001",
+      "annual_income": "99999.99",
+      "city": "Stonebridge",
+      "customer_ref": "CUST-0009",
+      "date_of_birth": "1998-07-15",
+      "dependents": 0,
+      "email": "elena.walsh.0009@example.test",
+      "financial_goals": [
+        "start long-term investing",
+        "build an emergency fund"
+      ],
+      "full_name": "Elena Walsh",
+      "marital_status": "single",
+      "occupation": "electrician",
+      "phone": "+1-555-0109",
+      "risk_tier": "HIGH"
+    },
+    {
+      "advisor_code": "ADV-002",
+      "annual_income": "85000.00",
+      "city": "Maple Grove",
+      "customer_ref": "CUST-0010",
+      "date_of_birth": "1980-07-15",
+      "dependents": 1,
+      "email": "uma.hughes.0010@example.test",
+      "financial_goals": [
+        "grow long-term wealth",
+        "protect family income"
+      ],
+      "full_name": "Uma Hughes",
+      "marital_status": "single",
+      "occupation": "pharmacist",
+      "phone": "+1-555-0110",
+      "risk_tier": "MEDIUM"
+    },
+    {
+      "advisor_code": "ADV-003",
+      "annual_income": "40000.00",
+      "city": "Maple Grove",
+      "customer_ref": "CUST-0011",
+      "date_of_birth": "1979-07-15",
+      "dependents": 3,
+      "email": "isaac.lambert.0011@example.test",
+      "financial_goals": [
+        "protect family income",
+        "grow long-term wealth"
+      ],
+      "full_name": "Isaac Lambert",
+      "marital_status": "married",
+      "occupation": "software developer",
+      "phone": "+1-555-0111",
+      "risk_tier": "LOW"
+    },
+    {
+      "advisor_code": "ADV-004",
+      "annual_income": "60000.00",
+      "city": "Harborview",
+      "customer_ref": "CUST-0012",
+      "date_of_birth": "1978-07-15",
+      "dependents": 1,
+      "email": "noah.fischer.0012@example.test",
+      "financial_goals": [
+        "grow long-term wealth",
+        "cover major medical costs"
+      ],
+      "full_name": "Noah Fischer",
+      "marital_status": "married",
+      "occupation": "nurse",
+      "phone": "+1-555-0112",
+      "risk_tier": "HIGH"
+    },
+    {
+      "advisor_code": "ADV-001",
+      "annual_income": "59999.99",
+      "city": "Maple Grove",
+      "customer_ref": "CUST-0013",
+      "date_of_birth": "1975-07-15",
+      "dependents": 3,
+      "email": "priya.russo.0013@example.test",
+      "financial_goals": [
+        "save for children's education",
+        "protect family income"
+      ],
+      "full_name": "Priya Russo",
+      "marital_status": "married",
+      "occupation": "accountant",
+      "phone": "+1-555-0113",
+      "risk_tier": "HIGH"
+    },
+    {
+      "advisor_code": "ADV-002",
+      "annual_income": "75000.00",
+      "city": "Riverton",
+      "customer_ref": "CUST-0014",
+      "date_of_birth": "1974-07-15",
+      "dependents": 1,
+      "email": "sara.kapoor.0014@example.test",
+      "financial_goals": [
+        "leave a legacy",
+        "plan retirement income"
+      ],
+      "full_name": "Sara Kapoor",
+      "marital_status": "divorced",
+      "occupation": "electrician",
+      "phone": "+1-555-0114",
+      "risk_tier": "HIGH"
+    },
+    {
+      "advisor_code": "ADV-003",
+      "annual_income": "39999.99",
+      "city": "Lakeside",
+      "customer_ref": "CUST-0015",
+      "date_of_birth": "1973-07-15",
+      "dependents": 1,
+      "email": "noah.patel.0015@example.test",
+      "financial_goals": [
+        "cover major medical costs",
+        "plan retirement income"
+      ],
+      "full_name": "Noah Patel",
+      "marital_status": "divorced",
+      "occupation": "graphic designer",
+      "phone": "+1-555-0115",
+      "risk_tier": "MEDIUM"
+    },
+    {
+      "advisor_code": "ADV-004",
+      "annual_income": "150000.00",
+      "city": "Pinecrest",
+      "customer_ref": "CUST-0016",
+      "date_of_birth": "1965-07-15",
+      "dependents": 3,
+      "email": "quinn.russo.0016@example.test",
+      "financial_goals": [
+        "protect family income",
+        "cover major medical costs"
+      ],
+      "full_name": "Quinn Russo",
+      "marital_status": "married",
+      "occupation": "nurse",
+      "phone": "+1-555-0116",
+      "risk_tier": "HIGH"
+    },
+    {
+      "advisor_code": "ADV-001",
+      "annual_income": "95000.00",
+      "city": "Riverton",
+      "customer_ref": "CUST-0017",
+      "date_of_birth": "1964-07-15",
+      "dependents": 0,
+      "email": "farah.ellis.0017@example.test",
+      "financial_goals": [
+        "cover major medical costs",
+        "leave a legacy"
+      ],
+      "full_name": "Farah Ellis",
+      "marital_status": "divorced",
+      "occupation": "chef",
+      "phone": "+1-555-0117",
+      "risk_tier": "MEDIUM"
+    },
+    {
+      "advisor_code": "ADV-002",
+      "annual_income": "95000.00",
+      "city": "Harborview",
+      "customer_ref": "CUST-0018",
+      "date_of_birth": "1963-07-15",
+      "dependents": 0,
+      "email": "dev.varga.0018@example.test",
+      "financial_goals": [
+        "protect family income",
+        "leave a legacy"
+      ],
+      "full_name": "Dev Varga",
+      "marital_status": "divorced",
+      "occupation": "nurse",
+      "phone": "+1-555-0118",
+      "risk_tier": "MEDIUM"
+    },
+    {
+      "advisor_code": "ADV-003",
+      "annual_income": "70000.00",
+      "city": "Stonebridge",
+      "customer_ref": "CUST-0019",
+      "date_of_birth": "1960-07-15",
+      "dependents": 0,
+      "email": "felix.russo.0019@example.test",
+      "financial_goals": [
+        "leave a legacy",
+        "protect family income"
+      ],
+      "full_name": "Felix Russo",
+      "marital_status": "married",
+      "occupation": "retail manager",
+      "phone": "+1-555-0119",
+      "risk_tier": "LOW"
+    },
+    {
+      "advisor_code": "ADV-004",
+      "annual_income": "80000.00",
+      "city": "Lakeside",
+      "customer_ref": "CUST-0020",
+      "date_of_birth": "1960-01-01",
+      "dependents": 1,
+      "email": "hana.dawson.0020@example.test",
+      "financial_goals": [
+        "secure retirement income",
+        "cover medical costs"
+      ],
+      "full_name": "Hana Dawson",
+      "marital_status": "widowed",
+      "occupation": "pharmacist",
+      "phone": "+1-555-0120",
+      "risk_tier": "MEDIUM"
+    },
+    {
+      "advisor_code": "ADV-001",
+      "annual_income": "80000.00",
+      "city": "Stonebridge",
+      "customer_ref": "CUST-0021",
+      "date_of_birth": "1958-07-15",
+      "dependents": 0,
+      "email": "lina.zhang.0021@example.test",
+      "financial_goals": [
+        "leave a legacy",
+        "secure retirement income"
+      ],
+      "full_name": "Lina Zhang",
+      "marital_status": "married",
+      "occupation": "graphic designer",
+      "phone": "+1-555-0121",
+      "risk_tier": "LOW"
+    },
+    {
+      "advisor_code": "ADV-002",
+      "annual_income": "65000.00",
+      "city": "Pinecrest",
+      "customer_ref": "CUST-0022",
+      "date_of_birth": "1950-07-15",
+      "dependents": 0,
+      "email": "chloe.lambert.0022@example.test",
+      "financial_goals": [
+        "cover medical costs",
+        "secure retirement income"
+      ],
+      "full_name": "Chloe Lambert",
+      "marital_status": "married",
+      "occupation": "logistics coordinator",
+      "phone": "+1-555-0122",
+      "risk_tier": "LOW"
+    },
+    {
+      "advisor_code": "ADV-003",
+      "annual_income": "65000.00",
+      "city": "Riverton",
+      "customer_ref": "CUST-0023",
+      "date_of_birth": "1949-07-15",
+      "dependents": 0,
+      "email": "caleb.lambert.0023@example.test",
+      "financial_goals": [
+        "leave a legacy",
+        "secure retirement income"
+      ],
+      "full_name": "Caleb Lambert",
+      "marital_status": "widowed",
+      "occupation": "electrician",
+      "phone": "+1-555-0123",
+      "risk_tier": "LOW"
+    },
+    {
+      "advisor_code": "ADV-004",
+      "annual_income": "65000.00",
+      "city": "Pinecrest",
+      "customer_ref": "CUST-0024",
+      "date_of_birth": "1948-07-15",
+      "dependents": 0,
+      "email": "bianca.yilmaz.0024@example.test",
+      "financial_goals": [
+        "secure retirement income",
+        "cover medical costs"
+      ],
+      "full_name": "Bianca Yilmaz",
+      "marital_status": "divorced",
+      "occupation": "civil engineer",
+      "phone": "+1-555-0124",
+      "risk_tier": "LOW"
+    },
+    {
+      "advisor_code": "ADV-001",
+      "annual_income": "70000.00",
+      "city": "Pinecrest",
+      "customer_ref": "CUST-0025",
+      "date_of_birth": "1980-02-29",
+      "dependents": 3,
+      "email": "mateo.fischer.0025@example.test",
+      "financial_goals": [
+        "save for children's education",
+        "grow long-term wealth"
+      ],
+      "full_name": "Mateo Fischer",
+      "marital_status": "married",
+      "occupation": "nurse",
+      "phone": "+1-555-0125",
+      "risk_tier": "LOW"
+    },
+    {
+      "advisor_code": "ADV-002",
+      "annual_income": "70000.00",
+      "city": "Maple Grove",
+      "customer_ref": "CUST-0026",
+      "date_of_birth": "1980-02-29",
+      "dependents": 3,
+      "email": "rafael.yilmaz.0026@example.test",
+      "financial_goals": [
+        "grow long-term wealth",
+        "save for children's education"
+      ],
+      "full_name": "Rafael Yilmaz",
+      "marital_status": "married",
+      "occupation": "nurse",
+      "phone": "+1-555-0126",
+      "risk_tier": "LOW"
+    },
+    {
+      "advisor_code": "ADV-003",
+      "annual_income": "90000.00",
+      "city": "Lakeside",
+      "customer_ref": "CUST-0027",
+      "date_of_birth": "1989-07-15",
+      "dependents": 0,
+      "email": "victor.quint.0027@example.test",
+      "financial_goals": [
+        "protect family income",
+        "save for children's education"
+      ],
+      "full_name": "Victor Quint",
+      "marital_status": "divorced",
+      "occupation": "electrician",
+      "phone": "+1-555-0127",
+      "risk_tier": "LOW"
+    },
+    {
+      "advisor_code": "ADV-004",
+      "annual_income": "90000.00",
+      "city": "Stonebridge",
+      "customer_ref": "CUST-0028",
+      "date_of_birth": "1989-07-15",
+      "dependents": 0,
+      "email": "maya.hughes.0028@example.test",
+      "financial_goals": [
+        "protect family income",
+        "cover major medical costs"
+      ],
+      "full_name": "Maya Hughes",
+      "marital_status": "single",
+      "occupation": "small business owner",
+      "phone": "+1-555-0128",
+      "risk_tier": "LOW"
+    },
+    {
+      "advisor_code": "ADV-001",
+      "annual_income": "55000.00",
+      "city": "Harborview",
+      "customer_ref": "CUST-0029",
+      "date_of_birth": "1984-07-15",
+      "dependents": 3,
+      "email": "lina.hughes.0029@example.test",
+      "financial_goals": [
+        "save for children's education",
+        "grow long-term wealth"
+      ],
+      "full_name": "Lina Hughes",
+      "marital_status": "married",
+      "occupation": "electrician",
+      "phone": "+1-555-0129",
+      "risk_tier": "MEDIUM"
+    },
+    {
+      "advisor_code": "ADV-002",
+      "annual_income": "55000.00",
+      "city": "Stonebridge",
+      "customer_ref": "CUST-0030",
+      "date_of_birth": "1984-07-15",
+      "dependents": 0,
+      "email": "jonah.garcia.0030@example.test",
+      "financial_goals": [
+        "grow long-term wealth",
+        "save for children's education"
+      ],
+      "full_name": "Jonah Garcia",
+      "marital_status": "single",
+      "occupation": "nurse",
+      "phone": "+1-555-0130",
+      "risk_tier": "MEDIUM"
+    },
+    {
+      "advisor_code": "ADV-003",
+      "annual_income": "130000.00",
+      "city": "Harborview",
+      "customer_ref": "CUST-0031",
+      "date_of_birth": "1991-07-15",
+      "dependents": 0,
+      "email": "noah.usman.0031@example.test",
+      "financial_goals": [
+        "grow long-term wealth",
+        "protect family income"
+      ],
+      "full_name": "Noah Usman",
+      "marital_status": "single",
+      "occupation": "software developer",
+      "phone": "+1-555-0131",
+      "risk_tier": "HIGH"
+    },
+    {
+      "advisor_code": "ADV-004",
+      "annual_income": "130000.00",
+      "city": "Maple Grove",
+      "customer_ref": "CUST-0032",
+      "date_of_birth": "1991-07-15",
+      "dependents": 0,
+      "email": "kavya.ellis.0032@example.test",
+      "financial_goals": [
+        "save for children's education",
+        "protect family income"
+      ],
+      "full_name": "Kavya Ellis",
+      "marital_status": "divorced",
+      "occupation": "pharmacist",
+      "phone": "+1-555-0132",
+      "risk_tier": "HIGH"
+    },
+    {
+      "advisor_code": "ADV-001",
+      "annual_income": "48000.00",
+      "city": "Harborview",
+      "customer_ref": "CUST-0033",
+      "date_of_birth": "1986-07-15",
+      "dependents": 0,
+      "email": "jonah.patel.0033@example.test",
+      "financial_goals": [
+        "save for children's education",
+        "cover major medical costs"
+      ],
+      "full_name": "Jonah Patel",
+      "marital_status": "divorced",
+      "occupation": "accountant",
+      "phone": "+1-555-0133",
+      "risk_tier": "MEDIUM"
+    },
+    {
+      "advisor_code": "ADV-002",
+      "annual_income": "72000.00",
+      "city": "Stonebridge",
+      "customer_ref": "CUST-0034",
+      "date_of_birth": "1956-07-15",
+      "dependents": 1,
+      "email": "sara.osei.0034@example.test",
+      "financial_goals": [
+        "leave a legacy",
+        "cover medical costs"
+      ],
+      "full_name": "Sara Osei",
+      "marital_status": "widowed",
+      "occupation": "software developer",
+      "phone": "+1-555-0134",
+      "risk_tier": "LOW"
+    },
+    {
+      "advisor_code": "ADV-003",
+      "annual_income": "66000.00",
+      "city": "Pinecrest",
+      "customer_ref": "CUST-0035",
+      "date_of_birth": "1972-07-15",
+      "dependents": 0,
+      "email": "quinn.kapoor.0035@example.test",
+      "financial_goals": [
+        "cover major medical costs",
+        "plan retirement income"
+      ],
+      "full_name": "Quinn Kapoor",
+      "marital_status": "single",
+      "occupation": "pharmacist",
+      "phone": "+1-555-0135",
+      "risk_tier": "LOW"
+    },
+    {
+      "advisor_code": "ADV-004",
+      "annual_income": "45000.00",
+      "city": "Pinecrest",
+      "customer_ref": "CUST-0036",
+      "date_of_birth": "1995-07-15",
+      "dependents": 3,
+      "email": "caleb.silva.0036@example.test",
+      "financial_goals": [
+        "build an emergency fund",
+        "protect income if unable to work"
+      ],
+      "full_name": "Caleb Silva",
+      "marital_status": "married",
+      "occupation": "accountant",
+      "phone": "+1-555-0136",
+      "risk_tier": "MEDIUM"
+    },
+    {
+      "advisor_code": "ADV-001",
+      "annual_income": "120000.00",
+      "city": "Maple Grove",
+      "customer_ref": "CUST-0037",
+      "date_of_birth": "1994-07-15",
+      "dependents": 2,
+      "email": "chloe.varga.0037@example.test",
+      "financial_goals": [
+        "protect family income",
+        "save for children's education"
+      ],
+      "full_name": "Chloe Varga",
+      "marital_status": "married",
+      "occupation": "chef",
+      "phone": "+1-555-0137",
+      "risk_tier": "LOW"
+    },
+    {
+      "advisor_code": "ADV-002",
+      "annual_income": "120000.00",
+      "city": "Pinecrest",
+      "customer_ref": "CUST-0038",
+      "date_of_birth": "1994-07-15",
+      "dependents": 0,
+      "email": "nadia.silva.0038@example.test",
+      "financial_goals": [
+        "grow long-term wealth",
+        "protect family income"
+      ],
+      "full_name": "Nadia Silva",
+      "marital_status": "single",
+      "occupation": "electrician",
+      "phone": "+1-555-0138",
+      "risk_tier": "MEDIUM"
+    },
+    {
+      "advisor_code": "ADV-003",
+      "annual_income": "120000.00",
+      "city": "Maple Grove",
+      "customer_ref": "CUST-0039",
+      "date_of_birth": "1994-07-15",
+      "dependents": 0,
+      "email": "zara.lambert.0039@example.test",
+      "financial_goals": [
+        "save for children's education",
+        "cover major medical costs"
+      ],
+      "full_name": "Zara Lambert",
+      "marital_status": "single",
+      "occupation": "graphic designer",
+      "phone": "+1-555-0139",
+      "risk_tier": "HIGH"
+    },
+    {
+      "advisor_code": "ADV-004",
+      "annual_income": "110000.00",
+      "city": "Stonebridge",
+      "customer_ref": "CUST-0040",
+      "date_of_birth": "1969-07-15",
+      "dependents": 3,
+      "email": "tariq.russo.0040@example.test",
+      "financial_goals": [
+        "plan retirement income",
+        "leave a legacy"
+      ],
+      "full_name": "Tariq Russo",
+      "marital_status": "married",
+      "occupation": "retail manager",
+      "phone": "+1-555-0140",
+      "risk_tier": "HIGH"
+    },
+    {
+      "advisor_code": "ADV-001",
+      "annual_income": "20000.00",
+      "city": "Lakeside",
+      "customer_ref": "CUST-0041",
+      "date_of_birth": "1962-07-15",
+      "dependents": 0,
+      "email": "tariq.russo.0041@example.test",
+      "financial_goals": [
+        "plan retirement income",
+        "protect family income"
+      ],
+      "full_name": "Tariq Russo",
+      "marital_status": "widowed",
+      "occupation": "graphic designer",
+      "phone": "+1-555-0141",
+      "risk_tier": "LOW"
+    },
+    {
+      "advisor_code": "ADV-002",
+      "annual_income": "18000.00",
+      "city": "Maple Grove",
+      "customer_ref": "CUST-0042",
+      "date_of_birth": "2001-07-15",
+      "dependents": 1,
+      "email": "quinn.russo.0042@example.test",
+      "financial_goals": [
+        "protect income if unable to work",
+        "start long-term investing"
+      ],
+      "full_name": "Quinn Russo",
+      "marital_status": "single",
+      "occupation": "schoolteacher",
+      "phone": "+1-555-0142",
+      "risk_tier": "HIGH"
+    },
+    {
+      "advisor_code": "ADV-003",
+      "annual_income": "30000.00",
+      "city": "Maple Grove",
+      "customer_ref": "CUST-0043",
+      "date_of_birth": "1954-07-15",
+      "dependents": 1,
+      "email": "hana.garcia.0043@example.test",
+      "financial_goals": [
+        "secure retirement income",
+        "cover medical costs"
+      ],
+      "full_name": "Hana Garcia",
+      "marital_status": "widowed",
+      "occupation": "accountant",
+      "phone": "+1-555-0143",
+      "risk_tier": "HIGH"
+    },
+    {
+      "advisor_code": "ADV-004",
+      "annual_income": "61000.00",
+      "city": "Stonebridge",
+      "customer_ref": "CUST-0044",
+      "date_of_birth": "1976-07-15",
+      "dependents": 1,
+      "email": "rafael.ellis.0044@example.test",
+      "financial_goals": [
+        "cover major medical costs",
+        "grow long-term wealth"
+      ],
+      "full_name": "Rafael Ellis",
+      "marital_status": "married",
+      "occupation": "pharmacist",
+      "phone": "+1-555-0144",
+      "risk_tier": "MEDIUM"
+    },
+    {
+      "advisor_code": "ADV-001",
+      "annual_income": "250000.00",
+      "city": "Pinecrest",
+      "customer_ref": "CUST-0045",
+      "date_of_birth": "1967-07-15",
+      "dependents": 1,
+      "email": "priya.ellis.0045@example.test",
+      "financial_goals": [
+        "cover major medical costs",
+        "protect family income"
+      ],
+      "full_name": "Priya Ellis",
+      "marital_status": "single",
+      "occupation": "retail manager",
+      "phone": "+1-555-0145",
+      "risk_tier": "MEDIUM"
+    },
+    {
+      "advisor_code": "ADV-002",
+      "annual_income": "33000.00",
+      "city": "Pinecrest",
+      "customer_ref": "CUST-0046",
+      "date_of_birth": "1997-07-15",
+      "dependents": 1,
+      "email": "farah.varga.0046@example.test",
+      "financial_goals": [
+        "protect income if unable to work",
+        "build an emergency fund"
+      ],
+      "full_name": "Farah Varga",
+      "marital_status": "single",
+      "occupation": "nurse",
+      "phone": "+1-555-0146",
+      "risk_tier": "LOW"
+    },
+    {
+      "advisor_code": "ADV-003",
+      "annual_income": "72000.00",
+      "city": "Riverton",
+      "customer_ref": "CUST-0047",
+      "date_of_birth": "1988-07-15",
+      "dependents": 2,
+      "email": "uma.fischer.0047@example.test",
+      "financial_goals": [
+        "grow long-term wealth",
+        "save for children's education"
+      ],
+      "full_name": "Uma Fischer",
+      "marital_status": "married",
+      "occupation": "civil engineer",
+      "phone": "+1-555-0147",
+      "risk_tier": "MEDIUM"
+    },
+    {
+      "advisor_code": "ADV-004",
+      "annual_income": "105000.00",
+      "city": "Lakeside",
+      "customer_ref": "CUST-0048",
+      "date_of_birth": "1982-07-15",
+      "dependents": 2,
+      "email": "sara.varga.0048@example.test",
+      "financial_goals": [
+        "protect family income",
+        "save for children's education"
+      ],
+      "full_name": "Sara Varga",
+      "marital_status": "married",
+      "occupation": "software developer",
+      "phone": "+1-555-0148",
+      "risk_tier": "HIGH"
+    },
+    {
+      "advisor_code": "ADV-001",
+      "annual_income": "58000.00",
+      "city": "Stonebridge",
+      "customer_ref": "CUST-0049",
+      "date_of_birth": "1961-07-15",
+      "dependents": 0,
+      "email": "sara.hughes.0049@example.test",
+      "financial_goals": [
+        "protect family income",
+        "cover major medical costs"
+      ],
+      "full_name": "Sara Hughes",
+      "marital_status": "married",
+      "occupation": "electrician",
+      "phone": "+1-555-0149",
+      "risk_tier": "LOW"
+    },
+    {
+      "advisor_code": "ADV-002",
+      "annual_income": "64000.00",
+      "city": "Riverton",
+      "customer_ref": "CUST-0050",
+      "date_of_birth": "1993-07-15",
+      "dependents": 1,
+      "email": "noah.quint.0050@example.test",
+      "financial_goals": [
+        "grow long-term wealth",
+        "protect family income"
+      ],
+      "full_name": "Noah Quint",
+      "marital_status": "divorced",
+      "occupation": "chef",
+      "phone": "+1-555-0150",
+      "risk_tier": "MEDIUM"
+    },
+    {
+      "advisor_code": "ADV-003",
+      "annual_income": "116500.00",
+      "city": "Riverton",
+      "customer_ref": "CUST-0051",
+      "date_of_birth": "1968-09-04",
+      "dependents": 1,
+      "email": "elena.iyer.0051@example.test",
+      "financial_goals": [
+        "cover major medical costs",
+        "protect family income"
+      ],
+      "full_name": "Elena Iyer",
+      "marital_status": "single",
+      "occupation": "retail manager",
+      "phone": "+1-555-0151",
+      "risk_tier": "HIGH"
+    },
+    {
+      "advisor_code": "ADV-004",
+      "annual_income": "97000.00",
+      "city": "Pinecrest",
+      "customer_ref": "CUST-0052",
+      "date_of_birth": "1949-05-17",
+      "dependents": 1,
+      "email": "jonah.kapoor.0052@example.test",
+      "financial_goals": [
+        "secure retirement income",
+        "cover medical costs"
+      ],
+      "full_name": "Jonah Kapoor",
+      "marital_status": "divorced",
+      "occupation": "civil engineer",
+      "phone": "+1-555-0152",
+      "risk_tier": "HIGH"
+    },
+    {
+      "advisor_code": "ADV-001",
+      "annual_income": "185500.00",
+      "city": "Pinecrest",
+      "customer_ref": "CUST-0053",
+      "date_of_birth": "1956-10-20",
+      "dependents": 0,
+      "email": "kavya.osei.0053@example.test",
+      "financial_goals": [
+        "leave a legacy",
+        "secure retirement income"
+      ],
+      "full_name": "Kavya Osei",
+      "marital_status": "divorced",
+      "occupation": "pharmacist",
+      "phone": "+1-555-0153",
+      "risk_tier": "MEDIUM"
+    },
+    {
+      "advisor_code": "ADV-002",
+      "annual_income": "214500.00",
+      "city": "Harborview",
+      "customer_ref": "CUST-0054",
+      "date_of_birth": "1944-08-20",
+      "dependents": 1,
+      "email": "kavya.nakamura.0054@example.test",
+      "financial_goals": [
+        "secure retirement income",
+        "leave a legacy"
+      ],
+      "full_name": "Kavya Nakamura",
+      "marital_status": "married",
+      "occupation": "nurse",
+      "phone": "+1-555-0154",
+      "risk_tier": "LOW"
+    },
+    {
+      "advisor_code": "ADV-003",
+      "annual_income": "136500.00",
+      "city": "Pinecrest",
+      "customer_ref": "CUST-0055",
+      "date_of_birth": "1999-08-05",
+      "dependents": 2,
+      "email": "lina.russo.0055@example.test",
+      "financial_goals": [
+        "cover hospital costs",
+        "start long-term investing"
+      ],
+      "full_name": "Lina Russo",
+      "marital_status": "married",
+      "occupation": "software developer",
+      "phone": "+1-555-0155",
+      "risk_tier": "HIGH"
+    },
+    {
+      "advisor_code": "ADV-004",
+      "annual_income": "217000.00",
+      "city": "Harborview",
+      "customer_ref": "CUST-0056",
+      "date_of_birth": "1966-05-25",
+      "dependents": 2,
+      "email": "leo.usman.0056@example.test",
+      "financial_goals": [
+        "leave a legacy",
+        "plan retirement income"
+      ],
+      "full_name": "Leo Usman",
+      "marital_status": "married",
+      "occupation": "chef",
+      "phone": "+1-555-0156",
+      "risk_tier": "HIGH"
+    },
+    {
+      "advisor_code": "ADV-001",
+      "annual_income": "198500.00",
+      "city": "Pinecrest",
+      "customer_ref": "CUST-0057",
+      "date_of_birth": "1982-12-05",
+      "dependents": 1,
+      "email": "bianca.nakamura.0057@example.test",
+      "financial_goals": [
+        "cover major medical costs",
+        "protect family income"
+      ],
+      "full_name": "Bianca Nakamura",
+      "marital_status": "divorced",
+      "occupation": "pharmacist",
+      "phone": "+1-555-0157",
+      "risk_tier": "LOW"
+    },
+    {
+      "advisor_code": "ADV-002",
+      "annual_income": "215000.00",
+      "city": "Riverton",
+      "customer_ref": "CUST-0058",
+      "date_of_birth": "1953-07-13",
+      "dependents": 1,
+      "email": "priya.abbott.0058@example.test",
+      "financial_goals": [
+        "cover medical costs",
+        "leave a legacy"
+      ],
+      "full_name": "Priya Abbott",
+      "marital_status": "divorced",
+      "occupation": "logistics coordinator",
+      "phone": "+1-555-0158",
+      "risk_tier": "HIGH"
+    },
+    {
+      "advisor_code": "ADV-003",
+      "annual_income": "104000.00",
+      "city": "Lakeside",
+      "customer_ref": "CUST-0059",
+      "date_of_birth": "1975-01-13",
+      "dependents": 2,
+      "email": "omar.mendes.0059@example.test",
+      "financial_goals": [
+        "protect family income",
+        "save for children's education"
+      ],
+      "full_name": "Omar Mendes",
+      "marital_status": "married",
+      "occupation": "schoolteacher",
+      "phone": "+1-555-0159",
+      "risk_tier": "HIGH"
+    },
+    {
+      "advisor_code": "ADV-004",
+      "annual_income": "101500.00",
+      "city": "Maple Grove",
+      "customer_ref": "CUST-0060",
+      "date_of_birth": "1986-04-15",
+      "dependents": 2,
+      "email": "rafael.mendes.0060@example.test",
+      "financial_goals": [
+        "cover major medical costs",
+        "protect family income"
+      ],
+      "full_name": "Rafael Mendes",
+      "marital_status": "married",
+      "occupation": "chef",
+      "phone": "+1-555-0160",
+      "risk_tier": "MEDIUM"
+    }
+  ],
+  "meta": {
+    "as_of": "2025-01-01",
+    "generator_version": 1,
+    "seed": 42
+  },
+  "policies": [
+    {
+      "annual_premium": "1750.00",
+      "customer_ref": "CUST-0027",
+      "end_date": null,
+      "policy_number": "POL-000001",
+      "product_code": "TERM-SHIELD",
+      "start_date": "2024-10-01",
+      "status": "ACTIVE",
+      "sum_assured": "475000.00"
+    },
+    {
+      "annual_premium": "750.00",
+      "customer_ref": "CUST-0028",
+      "end_date": "2024-01-01",
+      "policy_number": "POL-000002",
+      "product_code": "TERM-SHIELD",
+      "start_date": "2023-01-01",
+      "status": "LAPSED",
+      "sum_assured": "300000.00"
+    },
+    {
+      "annual_premium": "5450.00",
+      "customer_ref": "CUST-0029",
+      "end_date": null,
+      "policy_number": "POL-000003",
+      "product_code": "HEALTH-BASIC",
+      "start_date": "2017-04-01",
+      "status": "ACTIVE",
+      "sum_assured": "425000.00"
+    },
+    {
+      "annual_premium": "4600.00",
+      "customer_ref": "CUST-0030",
+      "end_date": "2019-08-01",
+      "policy_number": "POL-000004",
+      "product_code": "HEALTH-BASIC",
+      "start_date": "2018-08-01",
+      "status": "CANCELLED",
+      "sum_assured": "75000.00"
+    },
+    {
+      "annual_premium": "3700.00",
+      "customer_ref": "CUST-0031",
+      "end_date": null,
+      "policy_number": "POL-000005",
+      "product_code": "BALANCED-ULIP",
+      "start_date": "2021-04-01",
+      "status": "ACTIVE",
+      "sum_assured": "200000.00"
+    },
+    {
+      "annual_premium": "600.00",
+      "customer_ref": "CUST-0032",
+      "end_date": "2018-09-01",
+      "policy_number": "POL-000006",
+      "product_code": "BALANCED-ULIP",
+      "start_date": "2017-09-01",
+      "status": "LAPSED",
+      "sum_assured": "125000.00"
+    },
+    {
+      "annual_premium": "1350.00",
+      "customer_ref": "CUST-0032",
+      "end_date": "2025-01-01",
+      "policy_number": "POL-000007",
+      "product_code": "WEALTH-PLUS",
+      "start_date": "2024-02-01",
+      "status": "CANCELLED",
+      "sum_assured": "225000.00"
+    },
+    {
+      "annual_premium": "5300.00",
+      "customer_ref": "CUST-0033",
+      "end_date": null,
+      "policy_number": "POL-000008",
+      "product_code": "CHILD-EDU",
+      "start_date": "2024-07-01",
+      "status": "ACTIVE",
+      "sum_assured": "250000.00"
+    },
+    {
+      "annual_premium": "1650.00",
+      "customer_ref": "CUST-0034",
+      "end_date": null,
+      "policy_number": "POL-000009",
+      "product_code": "RETIRE-INCOME",
+      "start_date": "2022-04-01",
+      "status": "ACTIVE",
+      "sum_assured": "275000.00"
+    },
+    {
+      "annual_premium": "650.00",
+      "customer_ref": "CUST-0034",
+      "end_date": "2024-12-02",
+      "policy_number": "POL-000010",
+      "product_code": "WHOLE-LIFE",
+      "start_date": "2024-10-01",
+      "status": "MATURED",
+      "sum_assured": "475000.00"
+    },
+    {
+      "annual_premium": "4100.00",
+      "customer_ref": "CUST-0035",
+      "end_date": null,
+      "policy_number": "POL-000011",
+      "product_code": "WHOLE-LIFE",
+      "start_date": "2023-03-01",
+      "status": "ACTIVE",
+      "sum_assured": "100000.00"
+    },
+    {
+      "annual_premium": "2850.00",
+      "customer_ref": "CUST-0035",
+      "end_date": "2024-11-01",
+      "policy_number": "POL-000012",
+      "product_code": "CRITICAL-CARE",
+      "start_date": "2023-11-01",
+      "status": "LAPSED",
+      "sum_assured": "225000.00"
+    },
+    {
+      "annual_premium": "4550.00",
+      "customer_ref": "CUST-0036",
+      "end_date": null,
+      "policy_number": "POL-000013",
+      "product_code": "INCOME-SHIELD",
+      "start_date": "2019-05-01",
+      "status": "ACTIVE",
+      "sum_assured": "200000.00"
+    },
+    {
+      "annual_premium": "2800.00",
+      "customer_ref": "CUST-0036",
+      "end_date": null,
+      "policy_number": "POL-000014",
+      "product_code": "TERM-SHIELD",
+      "start_date": "2019-04-01",
+      "status": "ACTIVE",
+      "sum_assured": "250000.00"
+    },
+    {
+      "annual_premium": "2400.00",
+      "customer_ref": "CUST-0043",
+      "end_date": "2021-01-01",
+      "policy_number": "POL-000015",
+      "product_code": "HEALTH-BASIC",
+      "start_date": "2020-01-01",
+      "status": "LAPSED",
+      "sum_assured": "50000.00"
+    },
+    {
+      "annual_premium": "5950.00",
+      "customer_ref": "CUST-0044",
+      "end_date": null,
+      "policy_number": "POL-000016",
+      "product_code": "FAMILY-TERM",
+      "start_date": "2024-02-01",
+      "status": "ACTIVE",
+      "sum_assured": "100000.00"
+    },
+    {
+      "annual_premium": "2600.00",
+      "customer_ref": "CUST-0045",
+      "end_date": "2023-01-01",
+      "policy_number": "POL-000017",
+      "product_code": "EQUITY-ULIP",
+      "start_date": "2022-01-01",
+      "status": "CANCELLED",
+      "sum_assured": "275000.00"
+    },
+    {
+      "annual_premium": "4650.00",
+      "customer_ref": "CUST-0045",
+      "end_date": null,
+      "policy_number": "POL-000018",
+      "product_code": "HEALTH-PREMIER",
+      "start_date": "2024-06-01",
+      "status": "ACTIVE",
+      "sum_assured": "200000.00"
+    },
+    {
+      "annual_premium": "1550.00",
+      "customer_ref": "CUST-0048",
+      "end_date": null,
+      "policy_number": "POL-000019",
+      "product_code": "TERM-SHIELD",
+      "start_date": "2024-08-01",
+      "status": "ACTIVE",
+      "sum_assured": "225000.00"
+    },
+    {
+      "annual_premium": "5550.00",
+      "customer_ref": "CUST-0048",
+      "end_date": null,
+      "policy_number": "POL-000020",
+      "product_code": "HEALTH-PREMIER",
+      "start_date": "2017-06-01",
+      "status": "ACTIVE",
+      "sum_assured": "275000.00"
+    },
+    {
+      "annual_premium": "2500.00",
+      "customer_ref": "CUST-0049",
+      "end_date": null,
+      "policy_number": "POL-000021",
+      "product_code": "CRITICAL-CARE",
+      "start_date": "2020-02-01",
+      "status": "ACTIVE",
+      "sum_assured": "250000.00"
+    },
+    {
+      "annual_premium": "4100.00",
+      "customer_ref": "CUST-0050",
+      "end_date": "2021-01-01",
+      "policy_number": "POL-000022",
+      "product_code": "HEALTH-BASIC",
+      "start_date": "2020-01-01",
+      "status": "LAPSED",
+      "sum_assured": "125000.00"
+    },
+    {
+      "annual_premium": "3050.00",
+      "customer_ref": "CUST-0050",
+      "end_date": "2019-06-01",
+      "policy_number": "POL-000023",
+      "product_code": "TERM-SHIELD",
+      "start_date": "2018-06-01",
+      "status": "CANCELLED",
+      "sum_assured": "300000.00"
+    },
+    {
+      "annual_premium": "4900.00",
+      "customer_ref": "CUST-0051",
+      "end_date": "2020-11-01",
+      "policy_number": "POL-000024",
+      "product_code": "CHILD-EDU",
+      "start_date": "2019-11-01",
+      "status": "LAPSED",
+      "sum_assured": "125000.00"
+    },
+    {
+      "annual_premium": "5600.00",
+      "customer_ref": "CUST-0052",
+      "end_date": null,
+      "policy_number": "POL-000025",
+      "product_code": "HEALTH-PREMIER",
+      "start_date": "2020-07-01",
+      "status": "ACTIVE",
+      "sum_assured": "475000.00"
+    },
+    {
+      "annual_premium": "3050.00",
+      "customer_ref": "CUST-0052",
+      "end_date": null,
+      "policy_number": "POL-000026",
+      "product_code": "WEALTH-PLUS",
+      "start_date": "2020-05-01",
+      "status": "ACTIVE",
+      "sum_assured": "200000.00"
+    },
+    {
+      "annual_premium": "1700.00",
+      "customer_ref": "CUST-0053",
+      "end_date": "2024-04-01",
+      "policy_number": "POL-000027",
+      "product_code": "CHILD-EDU",
+      "start_date": "2023-04-01",
+      "status": "LAPSED",
+      "sum_assured": "275000.00"
+    },
+    {
+      "annual_premium": "1850.00",
+      "customer_ref": "CUST-0053",
+      "end_date": null,
+      "policy_number": "POL-000028",
+      "product_code": "FAMILY-TERM",
+      "start_date": "2022-01-01",
+      "status": "ACTIVE",
+      "sum_assured": "75000.00"
+    },
+    {
+      "annual_premium": "5400.00",
+      "customer_ref": "CUST-0054",
+      "end_date": null,
+      "policy_number": "POL-000029",
+      "product_code": "WHOLE-LIFE",
+      "start_date": "2018-04-01",
+      "status": "ACTIVE",
+      "sum_assured": "175000.00"
+    },
+    {
+      "annual_premium": "5700.00",
+      "customer_ref": "CUST-0054",
+      "end_date": "2025-01-01",
+      "policy_number": "POL-000030",
+      "product_code": "BALANCED-ULIP",
+      "start_date": "2024-09-01",
+      "status": "CANCELLED",
+      "sum_assured": "225000.00"
+    },
+    {
+      "annual_premium": "5650.00",
+      "customer_ref": "CUST-0055",
+      "end_date": "2022-05-01",
+      "policy_number": "POL-000031",
+      "product_code": "CRITICAL-CARE",
+      "start_date": "2021-05-01",
+      "status": "CANCELLED",
+      "sum_assured": "225000.00"
+    },
+    {
+      "annual_premium": "1750.00",
+      "customer_ref": "CUST-0056",
+      "end_date": "2024-03-01",
+      "policy_number": "POL-000032",
+      "product_code": "HEALTH-BASIC",
+      "start_date": "2023-03-01",
+      "status": "LAPSED",
+      "sum_assured": "150000.00"
+    },
+    {
+      "annual_premium": "3050.00",
+      "customer_ref": "CUST-0058",
+      "end_date": null,
+      "policy_number": "POL-000033",
+      "product_code": "RETIRE-INCOME",
+      "start_date": "2017-04-01",
+      "status": "ACTIVE",
+      "sum_assured": "250000.00"
+    },
+    {
+      "annual_premium": "1150.00",
+      "customer_ref": "CUST-0059",
+      "end_date": null,
+      "policy_number": "POL-000034",
+      "product_code": "TERM-SHIELD",
+      "start_date": "2023-11-01",
+      "status": "ACTIVE",
+      "sum_assured": "375000.00"
+    },
+    {
+      "annual_premium": "2700.00",
+      "customer_ref": "CUST-0059",
+      "end_date": "2023-01-01",
+      "policy_number": "POL-000035",
+      "product_code": "WEALTH-PLUS",
+      "start_date": "2022-01-01",
+      "status": "CANCELLED",
+      "sum_assured": "250000.00"
+    },
+    {
+      "annual_premium": "5250.00",
+      "customer_ref": "CUST-0060",
+      "end_date": "2022-11-01",
+      "policy_number": "POL-000036",
+      "product_code": "RETIRE-INCOME",
+      "start_date": "2021-11-01",
+      "status": "LAPSED",
+      "sum_assured": "100000.00"
+    },
+    {
+      "annual_premium": "5650.00",
+      "customer_ref": "CUST-0060",
+      "end_date": null,
+      "policy_number": "POL-000037",
+      "product_code": "BALANCED-ULIP",
+      "start_date": "2024-04-01",
+      "status": "ACTIVE",
+      "sum_assured": "200000.00"
+    }
+  ],
+  "products": [
+    {
+      "brochure_file": "BALANCED-ULIP.md",
+      "category": "ulip",
+      "code": "BALANCED-ULIP",
+      "conflicting_categories": [
+        "ulip",
+        "investment"
+      ],
+      "max_age": 60,
+      "min_age": 21,
+      "min_annual_income": "40000.00",
+      "name": "Balanced Growth ULIP",
+      "risk_tier": "MEDIUM",
+      "summary": "Balanced Growth ULIP combines life cover with a fund of equities and bonds."
+    },
+    {
+      "brochure_file": "CHILD-EDU.md",
+      "category": "endowment",
+      "code": "CHILD-EDU",
+      "conflicting_categories": [],
+      "max_age": 50,
+      "min_age": 21,
+      "min_annual_income": "25000.00",
+      "name": "BrightFuture Education Plan",
+      "risk_tier": "MEDIUM",
+      "summary": "BrightFuture Education Plan is a savings plan with life cover for a parent."
+    },
+    {
+      "brochure_file": "CRITICAL-CARE.md",
+      "category": "critical_illness",
+      "code": "CRITICAL-CARE",
+      "conflicting_categories": [
+        "critical_illness"
+      ],
+      "max_age": 65,
+      "min_age": 25,
+      "min_annual_income": "25000.00",
+      "name": "CriticalCare Shield",
+      "risk_tier": "LOW",
+      "summary": "CriticalCare Shield pays a lump sum on diagnosis of one of 36 covered illnesses."
+    },
+    {
+      "brochure_file": "EQUITY-ULIP.md",
+      "category": "ulip",
+      "code": "EQUITY-ULIP",
+      "conflicting_categories": [
+        "ulip",
+        "investment"
+      ],
+      "max_age": 50,
+      "min_age": 21,
+      "min_annual_income": "60000.00",
+      "name": "Equity Growth ULIP",
+      "risk_tier": "HIGH",
+      "summary": "Equity Growth ULIP is a unit-linked plan that invests mainly in equities."
+    },
+    {
+      "brochure_file": "FAMILY-TERM.md",
+      "category": "term_life",
+      "code": "FAMILY-TERM",
+      "conflicting_categories": [
+        "term_life"
+      ],
+      "max_age": 60,
+      "min_age": 21,
+      "min_annual_income": "40000.00",
+      "name": "FamilyGuard Term Plus",
+      "risk_tier": "LOW",
+      "summary": "FamilyGuard Term Plus combines life cover with a monthly family income."
+    },
+    {
+      "brochure_file": "HEALTH-BASIC.md",
+      "category": "health",
+      "code": "HEALTH-BASIC",
+      "conflicting_categories": [
+        "health"
+      ],
+      "max_age": 65,
+      "min_age": 18,
+      "min_annual_income": "15000.00",
+      "name": "CareFirst Health Basic",
+      "risk_tier": "LOW",
+      "summary": "CareFirst Health Basic pays for hospital stays and day-care procedures."
+    },
+    {
+      "brochure_file": "HEALTH-PREMIER.md",
+      "category": "health",
+      "code": "HEALTH-PREMIER",
+      "conflicting_categories": [
+        "health"
+      ],
+      "max_age": 60,
+      "min_age": 18,
+      "min_annual_income": "40000.00",
+      "name": "CareFirst Health Premier",
+      "risk_tier": "LOW",
+      "summary": "CareFirst Health Premier is a family health plan for up to four members."
+    },
+    {
+      "brochure_file": "INCOME-SHIELD.md",
+      "category": "disability",
+      "code": "INCOME-SHIELD",
+      "conflicting_categories": [
+        "disability"
+      ],
+      "max_age": 60,
+      "min_age": 18,
+      "min_annual_income": "25000.00",
+      "name": "IncomeShield Disability Cover",
+      "risk_tier": "LOW",
+      "summary": "IncomeShield Disability Cover replaces part of your income if you cannot work."
+    },
+    {
+      "brochure_file": "RETIRE-INCOME.md",
+      "category": "annuity",
+      "code": "RETIRE-INCOME",
+      "conflicting_categories": [
+        "annuity"
+      ],
+      "max_age": 75,
+      "min_age": 45,
+      "min_annual_income": "40000.00",
+      "name": "GoldenYears Retirement Income",
+      "risk_tier": "LOW",
+      "summary": "GoldenYears Retirement Income turns a lump sum into a regular income for life."
+    },
+    {
+      "brochure_file": "TERM-SHIELD.md",
+      "category": "term_life",
+      "code": "TERM-SHIELD",
+      "conflicting_categories": [
+        "term_life"
+      ],
+      "max_age": 65,
+      "min_age": 18,
+      "min_annual_income": "25000.00",
+      "name": "TermShield Life Cover",
+      "risk_tier": "LOW",
+      "summary": "TermShield Life Cover pays a lump sum if you die during the policy term."
+    },
+    {
+      "brochure_file": "WEALTH-PLUS.md",
+      "category": "investment",
+      "code": "WEALTH-PLUS",
+      "conflicting_categories": [
+        "investment",
+        "ulip"
+      ],
+      "max_age": 60,
+      "min_age": 25,
+      "min_annual_income": "100000.00",
+      "name": "WealthPlus Market-Linked Plan",
+      "risk_tier": "HIGH",
+      "summary": "WealthPlus Market-Linked Plan is a managed portfolio of equity and bond funds."
+    },
+    {
+      "brochure_file": "WHOLE-LIFE.md",
+      "category": "whole_life",
+      "code": "WHOLE-LIFE",
+      "conflicting_categories": [
+        "whole_life"
+      ],
+      "max_age": 75,
+      "min_age": 25,
+      "min_annual_income": "60000.00",
+      "name": "Heritage Whole Life",
+      "risk_tier": "LOW",
+      "summary": "Heritage Whole Life provides life cover for life and builds a cash value."
+    }
+  ]
+}

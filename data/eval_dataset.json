@@ -1,0 +1,2308 @@
+{
+  "cases": [
+    {
+      "age": 17,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-001",
+      "customer_ref": "CUST-0001",
+      "description": "Low-risk customer aged 17 with annual income $30,000.00; existing policies: none.",
+      "expected_eligible": [],
+      "expected_ineligible": {
+        "BALANCED-ULIP": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "CHILD-EDU": [
+          "AGE_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "CRITICAL-CARE": [
+          "AGE_BELOW_MIN"
+        ],
+        "EQUITY-ULIP": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "FAMILY-TERM": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN"
+        ],
+        "HEALTH-BASIC": [
+          "AGE_BELOW_MIN"
+        ],
+        "HEALTH-PREMIER": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN"
+        ],
+        "INCOME-SHIELD": [
+          "AGE_BELOW_MIN"
+        ],
+        "RETIRE-INCOME": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN"
+        ],
+        "TERM-SHIELD": [
+          "AGE_BELOW_MIN"
+        ],
+        "WEALTH-PLUS": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "WHOLE-LIFE": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN"
+        ]
+      },
+      "tags": [
+        "age_17",
+        "below_min_18",
+        "multiple_failures",
+        "no_eligible_products",
+        "rule_age_below_min",
+        "rule_income_below_min",
+        "rule_risk_tier_mismatch"
+      ]
+    },
+    {
+      "age": 18,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-002",
+      "customer_ref": "CUST-0002",
+      "description": "Low-risk customer aged 18 with annual income $30,000.00; existing policies: none.",
+      "expected_eligible": [
+        "HEALTH-BASIC",
+        "INCOME-SHIELD",
+        "TERM-SHIELD"
+      ],
+      "expected_ineligible": {
+        "BALANCED-ULIP": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "CHILD-EDU": [
+          "AGE_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "CRITICAL-CARE": [
+          "AGE_BELOW_MIN"
+        ],
+        "EQUITY-ULIP": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "FAMILY-TERM": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN"
+        ],
+        "HEALTH-PREMIER": [
+          "INCOME_BELOW_MIN"
+        ],
+        "RETIRE-INCOME": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN"
+        ],
+        "WEALTH-PLUS": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "WHOLE-LIFE": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN"
+        ]
+      },
+      "tags": [
+        "age_18",
+        "at_min_18",
+        "multiple_failures",
+        "rule_age_below_min",
+        "rule_income_below_min",
+        "rule_risk_tier_mismatch"
+      ]
+    },
+    {
+      "age": 19,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-003",
+      "customer_ref": "CUST-0003",
+      "description": "Low-risk customer aged 19 with annual income $15,000.00; existing policies: none.",
+      "expected_eligible": [
+        "HEALTH-BASIC"
+      ],
+      "expected_ineligible": {
+        "BALANCED-ULIP": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "CHILD-EDU": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "CRITICAL-CARE": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN"
+        ],
+        "EQUITY-ULIP": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "FAMILY-TERM": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN"
+        ],
+        "HEALTH-PREMIER": [
+          "INCOME_BELOW_MIN"
+        ],
+        "INCOME-SHIELD": [
+          "INCOME_BELOW_MIN"
+        ],
+        "RETIRE-INCOME": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN"
+        ],
+        "TERM-SHIELD": [
+          "INCOME_BELOW_MIN"
+        ],
+        "WEALTH-PLUS": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "WHOLE-LIFE": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN"
+        ]
+      },
+      "tags": [
+        "above_min_18",
+        "age_19",
+        "income_at_15000",
+        "multiple_failures",
+        "rule_age_below_min",
+        "rule_income_below_min",
+        "rule_risk_tier_mismatch"
+      ]
+    },
+    {
+      "age": 20,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-004",
+      "customer_ref": "CUST-0004",
+      "description": "Low-risk customer aged 20 with annual income $14,999.99; existing policies: none.",
+      "expected_eligible": [],
+      "expected_ineligible": {
+        "BALANCED-ULIP": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "CHILD-EDU": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "CRITICAL-CARE": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN"
+        ],
+        "EQUITY-ULIP": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "FAMILY-TERM": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN"
+        ],
+        "HEALTH-BASIC": [
+          "INCOME_BELOW_MIN"
+        ],
+        "HEALTH-PREMIER": [
+          "INCOME_BELOW_MIN"
+        ],
+        "INCOME-SHIELD": [
+          "INCOME_BELOW_MIN"
+        ],
+        "RETIRE-INCOME": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN"
+        ],
+        "TERM-SHIELD": [
+          "INCOME_BELOW_MIN"
+        ],
+        "WEALTH-PLUS": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "WHOLE-LIFE": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN"
+        ]
+      },
+      "tags": [
+        "age_20",
+        "below_min_21",
+        "income_below_15000",
+        "multiple_failures",
+        "no_eligible_products",
+        "rule_age_below_min",
+        "rule_income_below_min",
+        "rule_risk_tier_mismatch"
+      ]
+    },
+    {
+      "age": 21,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-005",
+      "customer_ref": "CUST-0005",
+      "description": "Medium-risk customer aged 21 with annual income $52,000.00; existing policies: none.",
+      "expected_eligible": [
+        "BALANCED-ULIP",
+        "CHILD-EDU",
+        "FAMILY-TERM",
+        "HEALTH-BASIC",
+        "HEALTH-PREMIER",
+        "INCOME-SHIELD",
+        "TERM-SHIELD"
+      ],
+      "expected_ineligible": {
+        "CRITICAL-CARE": [
+          "AGE_BELOW_MIN"
+        ],
+        "EQUITY-ULIP": [
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "RETIRE-INCOME": [
+          "AGE_BELOW_MIN"
+        ],
+        "WEALTH-PLUS": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "WHOLE-LIFE": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN"
+        ]
+      },
+      "tags": [
+        "age_21",
+        "at_min_21",
+        "multiple_failures",
+        "rule_age_below_min",
+        "rule_income_below_min",
+        "rule_risk_tier_mismatch"
+      ]
+    },
+    {
+      "age": 22,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-006",
+      "customer_ref": "CUST-0006",
+      "description": "Medium-risk customer aged 22 with annual income $25,000.00; existing policies: none.",
+      "expected_eligible": [
+        "CHILD-EDU",
+        "HEALTH-BASIC",
+        "INCOME-SHIELD",
+        "TERM-SHIELD"
+      ],
+      "expected_ineligible": {
+        "BALANCED-ULIP": [
+          "INCOME_BELOW_MIN"
+        ],
+        "CRITICAL-CARE": [
+          "AGE_BELOW_MIN"
+        ],
+        "EQUITY-ULIP": [
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "FAMILY-TERM": [
+          "INCOME_BELOW_MIN"
+        ],
+        "HEALTH-PREMIER": [
+          "INCOME_BELOW_MIN"
+        ],
+        "RETIRE-INCOME": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN"
+        ],
+        "WEALTH-PLUS": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "WHOLE-LIFE": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN"
+        ]
+      },
+      "tags": [
+        "above_min_21",
+        "age_22",
+        "income_at_25000",
+        "multiple_failures",
+        "rule_age_below_min",
+        "rule_income_below_min",
+        "rule_risk_tier_mismatch"
+      ]
+    },
+    {
+      "age": 24,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-007",
+      "customer_ref": "CUST-0007",
+      "description": "Medium-risk customer aged 24 with annual income $24,999.99; existing policies: none.",
+      "expected_eligible": [
+        "HEALTH-BASIC"
+      ],
+      "expected_ineligible": {
+        "BALANCED-ULIP": [
+          "INCOME_BELOW_MIN"
+        ],
+        "CHILD-EDU": [
+          "INCOME_BELOW_MIN"
+        ],
+        "CRITICAL-CARE": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN"
+        ],
+        "EQUITY-ULIP": [
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "FAMILY-TERM": [
+          "INCOME_BELOW_MIN"
+        ],
+        "HEALTH-PREMIER": [
+          "INCOME_BELOW_MIN"
+        ],
+        "INCOME-SHIELD": [
+          "INCOME_BELOW_MIN"
+        ],
+        "RETIRE-INCOME": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN"
+        ],
+        "TERM-SHIELD": [
+          "INCOME_BELOW_MIN"
+        ],
+        "WEALTH-PLUS": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "WHOLE-LIFE": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN"
+        ]
+      },
+      "tags": [
+        "age_24",
+        "below_min_25",
+        "income_below_25000",
+        "multiple_failures",
+        "rule_age_below_min",
+        "rule_income_below_min",
+        "rule_risk_tier_mismatch"
+      ]
+    },
+    {
+      "age": 25,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-008",
+      "customer_ref": "CUST-0008",
+      "description": "High-risk customer aged 25 with annual income $100,000.00; existing policies: none.",
+      "expected_eligible": [
+        "BALANCED-ULIP",
+        "CHILD-EDU",
+        "CRITICAL-CARE",
+        "EQUITY-ULIP",
+        "FAMILY-TERM",
+        "HEALTH-BASIC",
+        "HEALTH-PREMIER",
+        "INCOME-SHIELD",
+        "TERM-SHIELD",
+        "WEALTH-PLUS",
+        "WHOLE-LIFE"
+      ],
+      "expected_ineligible": {
+        "RETIRE-INCOME": [
+          "AGE_BELOW_MIN"
+        ]
+      },
+      "tags": [
+        "age_25",
+        "at_min_25",
+        "income_at_100000",
+        "rule_age_below_min"
+      ]
+    },
+    {
+      "age": 26,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-009",
+      "customer_ref": "CUST-0009",
+      "description": "High-risk customer aged 26 with annual income $99,999.99; existing policies: none.",
+      "expected_eligible": [
+        "BALANCED-ULIP",
+        "CHILD-EDU",
+        "CRITICAL-CARE",
+        "EQUITY-ULIP",
+        "FAMILY-TERM",
+        "HEALTH-BASIC",
+        "HEALTH-PREMIER",
+        "INCOME-SHIELD",
+        "TERM-SHIELD",
+        "WHOLE-LIFE"
+      ],
+      "expected_ineligible": {
+        "RETIRE-INCOME": [
+          "AGE_BELOW_MIN"
+        ],
+        "WEALTH-PLUS": [
+          "INCOME_BELOW_MIN"
+        ]
+      },
+      "tags": [
+        "above_min_25",
+        "age_26",
+        "income_below_100000",
+        "rule_age_below_min",
+        "rule_income_below_min"
+      ]
+    },
+    {
+      "age": 44,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-010",
+      "customer_ref": "CUST-0010",
+      "description": "Medium-risk customer aged 44 with annual income $85,000.00; existing policies: none.",
+      "expected_eligible": [
+        "BALANCED-ULIP",
+        "CHILD-EDU",
+        "CRITICAL-CARE",
+        "FAMILY-TERM",
+        "HEALTH-BASIC",
+        "HEALTH-PREMIER",
+        "INCOME-SHIELD",
+        "TERM-SHIELD",
+        "WHOLE-LIFE"
+      ],
+      "expected_ineligible": {
+        "EQUITY-ULIP": [
+          "RISK_TIER_MISMATCH"
+        ],
+        "RETIRE-INCOME": [
+          "AGE_BELOW_MIN"
+        ],
+        "WEALTH-PLUS": [
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ]
+      },
+      "tags": [
+        "age_44",
+        "below_min_45",
+        "multiple_failures",
+        "rule_age_below_min",
+        "rule_income_below_min",
+        "rule_risk_tier_mismatch"
+      ]
+    },
+    {
+      "age": 45,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-011",
+      "customer_ref": "CUST-0011",
+      "description": "Low-risk customer aged 45 with annual income $40,000.00; existing policies: none.",
+      "expected_eligible": [
+        "CRITICAL-CARE",
+        "FAMILY-TERM",
+        "HEALTH-BASIC",
+        "HEALTH-PREMIER",
+        "INCOME-SHIELD",
+        "RETIRE-INCOME",
+        "TERM-SHIELD"
+      ],
+      "expected_ineligible": {
+        "BALANCED-ULIP": [
+          "RISK_TIER_MISMATCH"
+        ],
+        "CHILD-EDU": [
+          "RISK_TIER_MISMATCH"
+        ],
+        "EQUITY-ULIP": [
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "WEALTH-PLUS": [
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "WHOLE-LIFE": [
+          "INCOME_BELOW_MIN"
+        ]
+      },
+      "tags": [
+        "age_45",
+        "at_min_45",
+        "income_at_40000",
+        "multiple_failures",
+        "rule_income_below_min",
+        "rule_risk_tier_mismatch"
+      ]
+    },
+    {
+      "age": 46,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-012",
+      "customer_ref": "CUST-0012",
+      "description": "High-risk customer aged 46 with annual income $60,000.00; existing policies: none.",
+      "expected_eligible": [
+        "BALANCED-ULIP",
+        "CHILD-EDU",
+        "CRITICAL-CARE",
+        "EQUITY-ULIP",
+        "FAMILY-TERM",
+        "HEALTH-BASIC",
+        "HEALTH-PREMIER",
+        "INCOME-SHIELD",
+        "RETIRE-INCOME",
+        "TERM-SHIELD",
+        "WHOLE-LIFE"
+      ],
+      "expected_ineligible": {
+        "WEALTH-PLUS": [
+          "INCOME_BELOW_MIN"
+        ]
+      },
+      "tags": [
+        "above_min_45",
+        "age_46",
+        "income_at_60000",
+        "rule_income_below_min"
+      ]
+    },
+    {
+      "age": 49,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-013",
+      "customer_ref": "CUST-0013",
+      "description": "High-risk customer aged 49 with annual income $59,999.99; existing policies: none.",
+      "expected_eligible": [
+        "BALANCED-ULIP",
+        "CHILD-EDU",
+        "CRITICAL-CARE",
+        "FAMILY-TERM",
+        "HEALTH-BASIC",
+        "HEALTH-PREMIER",
+        "INCOME-SHIELD",
+        "RETIRE-INCOME",
+        "TERM-SHIELD"
+      ],
+      "expected_ineligible": {
+        "EQUITY-ULIP": [
+          "INCOME_BELOW_MIN"
+        ],
+        "WEALTH-PLUS": [
+          "INCOME_BELOW_MIN"
+        ],
+        "WHOLE-LIFE": [
+          "INCOME_BELOW_MIN"
+        ]
+      },
+      "tags": [
+        "age_49",
+        "below_max_50",
+        "income_below_60000",
+        "rule_income_below_min"
+      ]
+    },
+    {
+      "age": 50,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-014",
+      "customer_ref": "CUST-0014",
+      "description": "High-risk customer aged 50 with annual income $75,000.00; existing policies: none.",
+      "expected_eligible": [
+        "BALANCED-ULIP",
+        "CHILD-EDU",
+        "CRITICAL-CARE",
+        "EQUITY-ULIP",
+        "FAMILY-TERM",
+        "HEALTH-BASIC",
+        "HEALTH-PREMIER",
+        "INCOME-SHIELD",
+        "RETIRE-INCOME",
+        "TERM-SHIELD",
+        "WHOLE-LIFE"
+      ],
+      "expected_ineligible": {
+        "WEALTH-PLUS": [
+          "INCOME_BELOW_MIN"
+        ]
+      },
+      "tags": [
+        "age_50",
+        "at_max_50",
+        "rule_income_below_min"
+      ]
+    },
+    {
+      "age": 51,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-015",
+      "customer_ref": "CUST-0015",
+      "description": "Medium-risk customer aged 51 with annual income $39,999.99; existing policies: none.",
+      "expected_eligible": [
+        "CRITICAL-CARE",
+        "HEALTH-BASIC",
+        "INCOME-SHIELD",
+        "TERM-SHIELD"
+      ],
+      "expected_ineligible": {
+        "BALANCED-ULIP": [
+          "INCOME_BELOW_MIN"
+        ],
+        "CHILD-EDU": [
+          "AGE_ABOVE_MAX"
+        ],
+        "EQUITY-ULIP": [
+          "AGE_ABOVE_MAX",
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "FAMILY-TERM": [
+          "INCOME_BELOW_MIN"
+        ],
+        "HEALTH-PREMIER": [
+          "INCOME_BELOW_MIN"
+        ],
+        "RETIRE-INCOME": [
+          "INCOME_BELOW_MIN"
+        ],
+        "WEALTH-PLUS": [
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "WHOLE-LIFE": [
+          "INCOME_BELOW_MIN"
+        ]
+      },
+      "tags": [
+        "above_max_50",
+        "age_51",
+        "income_below_40000",
+        "multiple_failures",
+        "rule_age_above_max",
+        "rule_income_below_min",
+        "rule_risk_tier_mismatch"
+      ]
+    },
+    {
+      "age": 59,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-016",
+      "customer_ref": "CUST-0016",
+      "description": "High-risk customer aged 59 with annual income $150,000.00; existing policies: none.",
+      "expected_eligible": [
+        "BALANCED-ULIP",
+        "CRITICAL-CARE",
+        "FAMILY-TERM",
+        "HEALTH-BASIC",
+        "HEALTH-PREMIER",
+        "INCOME-SHIELD",
+        "RETIRE-INCOME",
+        "TERM-SHIELD",
+        "WEALTH-PLUS",
+        "WHOLE-LIFE"
+      ],
+      "expected_ineligible": {
+        "CHILD-EDU": [
+          "AGE_ABOVE_MAX"
+        ],
+        "EQUITY-ULIP": [
+          "AGE_ABOVE_MAX"
+        ]
+      },
+      "tags": [
+        "age_59",
+        "below_max_60",
+        "rule_age_above_max"
+      ]
+    },
+    {
+      "age": 60,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-017",
+      "customer_ref": "CUST-0017",
+      "description": "Medium-risk customer aged 60 with annual income $95,000.00; existing policies: none.",
+      "expected_eligible": [
+        "BALANCED-ULIP",
+        "CRITICAL-CARE",
+        "FAMILY-TERM",
+        "HEALTH-BASIC",
+        "HEALTH-PREMIER",
+        "INCOME-SHIELD",
+        "RETIRE-INCOME",
+        "TERM-SHIELD",
+        "WHOLE-LIFE"
+      ],
+      "expected_ineligible": {
+        "CHILD-EDU": [
+          "AGE_ABOVE_MAX"
+        ],
+        "EQUITY-ULIP": [
+          "AGE_ABOVE_MAX",
+          "RISK_TIER_MISMATCH"
+        ],
+        "WEALTH-PLUS": [
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ]
+      },
+      "tags": [
+        "age_60",
+        "at_max_60",
+        "multiple_failures",
+        "rule_age_above_max",
+        "rule_income_below_min",
+        "rule_risk_tier_mismatch"
+      ]
+    },
+    {
+      "age": 61,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-018",
+      "customer_ref": "CUST-0018",
+      "description": "Medium-risk customer aged 61 with annual income $95,000.00; existing policies: none.",
+      "expected_eligible": [
+        "CRITICAL-CARE",
+        "HEALTH-BASIC",
+        "RETIRE-INCOME",
+        "TERM-SHIELD",
+        "WHOLE-LIFE"
+      ],
+      "expected_ineligible": {
+        "BALANCED-ULIP": [
+          "AGE_ABOVE_MAX"
+        ],
+        "CHILD-EDU": [
+          "AGE_ABOVE_MAX"
+        ],
+        "EQUITY-ULIP": [
+          "AGE_ABOVE_MAX",
+          "RISK_TIER_MISMATCH"
+        ],
+        "FAMILY-TERM": [
+          "AGE_ABOVE_MAX"
+        ],
+        "HEALTH-PREMIER": [
+          "AGE_ABOVE_MAX"
+        ],
+        "INCOME-SHIELD": [
+          "AGE_ABOVE_MAX"
+        ],
+        "WEALTH-PLUS": [
+          "AGE_ABOVE_MAX",
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ]
+      },
+      "tags": [
+        "above_max_60",
+        "age_61",
+        "multiple_failures",
+        "rule_age_above_max",
+        "rule_income_below_min",
+        "rule_risk_tier_mismatch"
+      ]
+    },
+    {
+      "age": 64,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-019",
+      "customer_ref": "CUST-0019",
+      "description": "Low-risk customer aged 64 with annual income $70,000.00; existing policies: none.",
+      "expected_eligible": [
+        "CRITICAL-CARE",
+        "HEALTH-BASIC",
+        "RETIRE-INCOME",
+        "TERM-SHIELD",
+        "WHOLE-LIFE"
+      ],
+      "expected_ineligible": {
+        "BALANCED-ULIP": [
+          "AGE_ABOVE_MAX",
+          "RISK_TIER_MISMATCH"
+        ],
+        "CHILD-EDU": [
+          "AGE_ABOVE_MAX",
+          "RISK_TIER_MISMATCH"
+        ],
+        "EQUITY-ULIP": [
+          "AGE_ABOVE_MAX",
+          "RISK_TIER_MISMATCH"
+        ],
+        "FAMILY-TERM": [
+          "AGE_ABOVE_MAX"
+        ],
+        "HEALTH-PREMIER": [
+          "AGE_ABOVE_MAX"
+        ],
+        "INCOME-SHIELD": [
+          "AGE_ABOVE_MAX"
+        ],
+        "WEALTH-PLUS": [
+          "AGE_ABOVE_MAX",
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ]
+      },
+      "tags": [
+        "age_64",
+        "below_max_65",
+        "multiple_failures",
+        "rule_age_above_max",
+        "rule_income_below_min",
+        "rule_risk_tier_mismatch"
+      ]
+    },
+    {
+      "age": 65,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-020",
+      "customer_ref": "CUST-0020",
+      "description": "Medium-risk customer aged 65 with annual income $80,000.00; existing policies: none.",
+      "expected_eligible": [
+        "CRITICAL-CARE",
+        "HEALTH-BASIC",
+        "RETIRE-INCOME",
+        "TERM-SHIELD",
+        "WHOLE-LIFE"
+      ],
+      "expected_ineligible": {
+        "BALANCED-ULIP": [
+          "AGE_ABOVE_MAX"
+        ],
+        "CHILD-EDU": [
+          "AGE_ABOVE_MAX"
+        ],
+        "EQUITY-ULIP": [
+          "AGE_ABOVE_MAX",
+          "RISK_TIER_MISMATCH"
+        ],
+        "FAMILY-TERM": [
+          "AGE_ABOVE_MAX"
+        ],
+        "HEALTH-PREMIER": [
+          "AGE_ABOVE_MAX"
+        ],
+        "INCOME-SHIELD": [
+          "AGE_ABOVE_MAX"
+        ],
+        "WEALTH-PLUS": [
+          "AGE_ABOVE_MAX",
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ]
+      },
+      "tags": [
+        "age_65",
+        "at_max_65",
+        "multiple_failures",
+        "rule_age_above_max",
+        "rule_income_below_min",
+        "rule_risk_tier_mismatch"
+      ]
+    },
+    {
+      "age": 66,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-021",
+      "customer_ref": "CUST-0021",
+      "description": "Low-risk customer aged 66 with annual income $80,000.00; existing policies: none.",
+      "expected_eligible": [
+        "RETIRE-INCOME",
+        "WHOLE-LIFE"
+      ],
+      "expected_ineligible": {
+        "BALANCED-ULIP": [
+          "AGE_ABOVE_MAX",
+          "RISK_TIER_MISMATCH"
+        ],
+        "CHILD-EDU": [
+          "AGE_ABOVE_MAX",
+          "RISK_TIER_MISMATCH"
+        ],
+        "CRITICAL-CARE": [
+          "AGE_ABOVE_MAX"
+        ],
+        "EQUITY-ULIP": [
+          "AGE_ABOVE_MAX",
+          "RISK_TIER_MISMATCH"
+        ],
+        "FAMILY-TERM": [
+          "AGE_ABOVE_MAX"
+        ],
+        "HEALTH-BASIC": [
+          "AGE_ABOVE_MAX"
+        ],
+        "HEALTH-PREMIER": [
+          "AGE_ABOVE_MAX"
+        ],
+        "INCOME-SHIELD": [
+          "AGE_ABOVE_MAX"
+        ],
+        "TERM-SHIELD": [
+          "AGE_ABOVE_MAX"
+        ],
+        "WEALTH-PLUS": [
+          "AGE_ABOVE_MAX",
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ]
+      },
+      "tags": [
+        "above_max_65",
+        "age_66",
+        "multiple_failures",
+        "rule_age_above_max",
+        "rule_income_below_min",
+        "rule_risk_tier_mismatch"
+      ]
+    },
+    {
+      "age": 74,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-022",
+      "customer_ref": "CUST-0022",
+      "description": "Low-risk customer aged 74 with annual income $65,000.00; existing policies: none.",
+      "expected_eligible": [
+        "RETIRE-INCOME",
+        "WHOLE-LIFE"
+      ],
+      "expected_ineligible": {
+        "BALANCED-ULIP": [
+          "AGE_ABOVE_MAX",
+          "RISK_TIER_MISMATCH"
+        ],
+        "CHILD-EDU": [
+          "AGE_ABOVE_MAX",
+          "RISK_TIER_MISMATCH"
+        ],
+        "CRITICAL-CARE": [
+          "AGE_ABOVE_MAX"
+        ],
+        "EQUITY-ULIP": [
+          "AGE_ABOVE_MAX",
+          "RISK_TIER_MISMATCH"
+        ],
+        "FAMILY-TERM": [
+          "AGE_ABOVE_MAX"
+        ],
+        "HEALTH-BASIC": [
+          "AGE_ABOVE_MAX"
+        ],
+        "HEALTH-PREMIER": [
+          "AGE_ABOVE_MAX"
+        ],
+        "INCOME-SHIELD": [
+          "AGE_ABOVE_MAX"
+        ],
+        "TERM-SHIELD": [
+          "AGE_ABOVE_MAX"
+        ],
+        "WEALTH-PLUS": [
+          "AGE_ABOVE_MAX",
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ]
+      },
+      "tags": [
+        "age_74",
+        "below_max_75",
+        "multiple_failures",
+        "rule_age_above_max",
+        "rule_income_below_min",
+        "rule_risk_tier_mismatch"
+      ]
+    },
+    {
+      "age": 75,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-023",
+      "customer_ref": "CUST-0023",
+      "description": "Low-risk customer aged 75 with annual income $65,000.00; existing policies: none.",
+      "expected_eligible": [
+        "RETIRE-INCOME",
+        "WHOLE-LIFE"
+      ],
+      "expected_ineligible": {
+        "BALANCED-ULIP": [
+          "AGE_ABOVE_MAX",
+          "RISK_TIER_MISMATCH"
+        ],
+        "CHILD-EDU": [
+          "AGE_ABOVE_MAX",
+          "RISK_TIER_MISMATCH"
+        ],
+        "CRITICAL-CARE": [
+          "AGE_ABOVE_MAX"
+        ],
+        "EQUITY-ULIP": [
+          "AGE_ABOVE_MAX",
+          "RISK_TIER_MISMATCH"
+        ],
+        "FAMILY-TERM": [
+          "AGE_ABOVE_MAX"
+        ],
+        "HEALTH-BASIC": [
+          "AGE_ABOVE_MAX"
+        ],
+        "HEALTH-PREMIER": [
+          "AGE_ABOVE_MAX"
+        ],
+        "INCOME-SHIELD": [
+          "AGE_ABOVE_MAX"
+        ],
+        "TERM-SHIELD": [
+          "AGE_ABOVE_MAX"
+        ],
+        "WEALTH-PLUS": [
+          "AGE_ABOVE_MAX",
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ]
+      },
+      "tags": [
+        "age_75",
+        "at_max_75",
+        "multiple_failures",
+        "rule_age_above_max",
+        "rule_income_below_min",
+        "rule_risk_tier_mismatch"
+      ]
+    },
+    {
+      "age": 76,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-024",
+      "customer_ref": "CUST-0024",
+      "description": "Low-risk customer aged 76 with annual income $65,000.00; existing policies: none.",
+      "expected_eligible": [],
+      "expected_ineligible": {
+        "BALANCED-ULIP": [
+          "AGE_ABOVE_MAX",
+          "RISK_TIER_MISMATCH"
+        ],
+        "CHILD-EDU": [
+          "AGE_ABOVE_MAX",
+          "RISK_TIER_MISMATCH"
+        ],
+        "CRITICAL-CARE": [
+          "AGE_ABOVE_MAX"
+        ],
+        "EQUITY-ULIP": [
+          "AGE_ABOVE_MAX",
+          "RISK_TIER_MISMATCH"
+        ],
+        "FAMILY-TERM": [
+          "AGE_ABOVE_MAX"
+        ],
+        "HEALTH-BASIC": [
+          "AGE_ABOVE_MAX"
+        ],
+        "HEALTH-PREMIER": [
+          "AGE_ABOVE_MAX"
+        ],
+        "INCOME-SHIELD": [
+          "AGE_ABOVE_MAX"
+        ],
+        "RETIRE-INCOME": [
+          "AGE_ABOVE_MAX"
+        ],
+        "TERM-SHIELD": [
+          "AGE_ABOVE_MAX"
+        ],
+        "WEALTH-PLUS": [
+          "AGE_ABOVE_MAX",
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "WHOLE-LIFE": [
+          "AGE_ABOVE_MAX"
+        ]
+      },
+      "tags": [
+        "above_max_75",
+        "age_76",
+        "multiple_failures",
+        "no_eligible_products",
+        "rule_age_above_max",
+        "rule_income_below_min",
+        "rule_risk_tier_mismatch"
+      ]
+    },
+    {
+      "age": 44,
+      "as_of": "2025-02-28",
+      "case_id": "EVAL-025",
+      "customer_ref": "CUST-0025",
+      "description": "Low-risk customer aged 44 with annual income $70,000.00; existing policies: none.",
+      "expected_eligible": [
+        "CRITICAL-CARE",
+        "FAMILY-TERM",
+        "HEALTH-BASIC",
+        "HEALTH-PREMIER",
+        "INCOME-SHIELD",
+        "TERM-SHIELD",
+        "WHOLE-LIFE"
+      ],
+      "expected_ineligible": {
+        "BALANCED-ULIP": [
+          "RISK_TIER_MISMATCH"
+        ],
+        "CHILD-EDU": [
+          "RISK_TIER_MISMATCH"
+        ],
+        "EQUITY-ULIP": [
+          "RISK_TIER_MISMATCH"
+        ],
+        "RETIRE-INCOME": [
+          "AGE_BELOW_MIN"
+        ],
+        "WEALTH-PLUS": [
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ]
+      },
+      "tags": [
+        "as_of_feb_28",
+        "leap_day_birthday",
+        "multiple_failures",
+        "rule_age_below_min",
+        "rule_income_below_min",
+        "rule_risk_tier_mismatch"
+      ]
+    },
+    {
+      "age": 45,
+      "as_of": "2025-03-01",
+      "case_id": "EVAL-026",
+      "customer_ref": "CUST-0026",
+      "description": "Low-risk customer aged 45 with annual income $70,000.00; existing policies: none.",
+      "expected_eligible": [
+        "CRITICAL-CARE",
+        "FAMILY-TERM",
+        "HEALTH-BASIC",
+        "HEALTH-PREMIER",
+        "INCOME-SHIELD",
+        "RETIRE-INCOME",
+        "TERM-SHIELD",
+        "WHOLE-LIFE"
+      ],
+      "expected_ineligible": {
+        "BALANCED-ULIP": [
+          "RISK_TIER_MISMATCH"
+        ],
+        "CHILD-EDU": [
+          "RISK_TIER_MISMATCH"
+        ],
+        "EQUITY-ULIP": [
+          "RISK_TIER_MISMATCH"
+        ],
+        "WEALTH-PLUS": [
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ]
+      },
+      "tags": [
+        "as_of_mar_01",
+        "leap_day_birthday",
+        "multiple_failures",
+        "rule_income_below_min",
+        "rule_risk_tier_mismatch"
+      ]
+    },
+    {
+      "age": 35,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-027",
+      "customer_ref": "CUST-0027",
+      "description": "Low-risk customer aged 35 with annual income $90,000.00; existing policies: TERM-SHIELD (ACTIVE).",
+      "expected_eligible": [
+        "CRITICAL-CARE",
+        "HEALTH-BASIC",
+        "HEALTH-PREMIER",
+        "INCOME-SHIELD",
+        "WHOLE-LIFE"
+      ],
+      "expected_ineligible": {
+        "BALANCED-ULIP": [
+          "RISK_TIER_MISMATCH"
+        ],
+        "CHILD-EDU": [
+          "RISK_TIER_MISMATCH"
+        ],
+        "EQUITY-ULIP": [
+          "RISK_TIER_MISMATCH"
+        ],
+        "FAMILY-TERM": [
+          "POLICY_CONFLICT"
+        ],
+        "RETIRE-INCOME": [
+          "AGE_BELOW_MIN"
+        ],
+        "TERM-SHIELD": [
+          "ALREADY_HOLDS",
+          "POLICY_CONFLICT"
+        ],
+        "WEALTH-PLUS": [
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ]
+      },
+      "tags": [
+        "holds_term_active",
+        "multiple_failures",
+        "rule_age_below_min",
+        "rule_already_holds",
+        "rule_income_below_min",
+        "rule_policy_conflict",
+        "rule_risk_tier_mismatch"
+      ]
+    },
+    {
+      "age": 35,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-028",
+      "customer_ref": "CUST-0028",
+      "description": "Low-risk customer aged 35 with annual income $90,000.00; existing policies: TERM-SHIELD (LAPSED).",
+      "expected_eligible": [
+        "CRITICAL-CARE",
+        "FAMILY-TERM",
+        "HEALTH-BASIC",
+        "HEALTH-PREMIER",
+        "INCOME-SHIELD",
+        "TERM-SHIELD",
+        "WHOLE-LIFE"
+      ],
+      "expected_ineligible": {
+        "BALANCED-ULIP": [
+          "RISK_TIER_MISMATCH"
+        ],
+        "CHILD-EDU": [
+          "RISK_TIER_MISMATCH"
+        ],
+        "EQUITY-ULIP": [
+          "RISK_TIER_MISMATCH"
+        ],
+        "RETIRE-INCOME": [
+          "AGE_BELOW_MIN"
+        ],
+        "WEALTH-PLUS": [
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ]
+      },
+      "tags": [
+        "holds_term_lapsed",
+        "multiple_failures",
+        "rule_age_below_min",
+        "rule_income_below_min",
+        "rule_risk_tier_mismatch"
+      ]
+    },
+    {
+      "age": 40,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-029",
+      "customer_ref": "CUST-0029",
+      "description": "Medium-risk customer aged 40 with annual income $55,000.00; existing policies: HEALTH-BASIC (ACTIVE).",
+      "expected_eligible": [
+        "BALANCED-ULIP",
+        "CHILD-EDU",
+        "CRITICAL-CARE",
+        "FAMILY-TERM",
+        "INCOME-SHIELD",
+        "TERM-SHIELD"
+      ],
+      "expected_ineligible": {
+        "EQUITY-ULIP": [
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "HEALTH-BASIC": [
+          "ALREADY_HOLDS",
+          "POLICY_CONFLICT"
+        ],
+        "HEALTH-PREMIER": [
+          "POLICY_CONFLICT"
+        ],
+        "RETIRE-INCOME": [
+          "AGE_BELOW_MIN"
+        ],
+        "WEALTH-PLUS": [
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "WHOLE-LIFE": [
+          "INCOME_BELOW_MIN"
+        ]
+      },
+      "tags": [
+        "holds_health_active",
+        "multiple_failures",
+        "rule_age_below_min",
+        "rule_already_holds",
+        "rule_income_below_min",
+        "rule_policy_conflict",
+        "rule_risk_tier_mismatch"
+      ]
+    },
+    {
+      "age": 40,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-030",
+      "customer_ref": "CUST-0030",
+      "description": "Medium-risk customer aged 40 with annual income $55,000.00; existing policies: HEALTH-BASIC (CANCELLED).",
+      "expected_eligible": [
+        "BALANCED-ULIP",
+        "CHILD-EDU",
+        "CRITICAL-CARE",
+        "FAMILY-TERM",
+        "HEALTH-BASIC",
+        "HEALTH-PREMIER",
+        "INCOME-SHIELD",
+        "TERM-SHIELD"
+      ],
+      "expected_ineligible": {
+        "EQUITY-ULIP": [
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "RETIRE-INCOME": [
+          "AGE_BELOW_MIN"
+        ],
+        "WEALTH-PLUS": [
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "WHOLE-LIFE": [
+          "INCOME_BELOW_MIN"
+        ]
+      },
+      "tags": [
+        "holds_health_cancelled",
+        "multiple_failures",
+        "rule_age_below_min",
+        "rule_income_below_min",
+        "rule_risk_tier_mismatch"
+      ]
+    },
+    {
+      "age": 33,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-031",
+      "customer_ref": "CUST-0031",
+      "description": "High-risk customer aged 33 with annual income $130,000.00; existing policies: BALANCED-ULIP (ACTIVE).",
+      "expected_eligible": [
+        "CHILD-EDU",
+        "CRITICAL-CARE",
+        "FAMILY-TERM",
+        "HEALTH-BASIC",
+        "HEALTH-PREMIER",
+        "INCOME-SHIELD",
+        "TERM-SHIELD",
+        "WHOLE-LIFE"
+      ],
+      "expected_ineligible": {
+        "BALANCED-ULIP": [
+          "ALREADY_HOLDS",
+          "POLICY_CONFLICT"
+        ],
+        "EQUITY-ULIP": [
+          "POLICY_CONFLICT"
+        ],
+        "RETIRE-INCOME": [
+          "AGE_BELOW_MIN"
+        ],
+        "WEALTH-PLUS": [
+          "POLICY_CONFLICT"
+        ]
+      },
+      "tags": [
+        "holds_ulip_active",
+        "multiple_failures",
+        "rule_age_below_min",
+        "rule_already_holds",
+        "rule_policy_conflict"
+      ]
+    },
+    {
+      "age": 33,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-032",
+      "customer_ref": "CUST-0032",
+      "description": "High-risk customer aged 33 with annual income $130,000.00; existing policies: BALANCED-ULIP (LAPSED), WEALTH-PLUS (CANCELLED).",
+      "expected_eligible": [
+        "BALANCED-ULIP",
+        "CHILD-EDU",
+        "CRITICAL-CARE",
+        "EQUITY-ULIP",
+        "FAMILY-TERM",
+        "HEALTH-BASIC",
+        "HEALTH-PREMIER",
+        "INCOME-SHIELD",
+        "TERM-SHIELD",
+        "WEALTH-PLUS",
+        "WHOLE-LIFE"
+      ],
+      "expected_ineligible": {
+        "RETIRE-INCOME": [
+          "AGE_BELOW_MIN"
+        ]
+      },
+      "tags": [
+        "holds_ulip_lapsed",
+        "holds_wealth_cancelled",
+        "rule_age_below_min"
+      ]
+    },
+    {
+      "age": 38,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-033",
+      "customer_ref": "CUST-0033",
+      "description": "Medium-risk customer aged 38 with annual income $48,000.00; existing policies: CHILD-EDU (ACTIVE).",
+      "expected_eligible": [
+        "BALANCED-ULIP",
+        "CRITICAL-CARE",
+        "FAMILY-TERM",
+        "HEALTH-BASIC",
+        "HEALTH-PREMIER",
+        "INCOME-SHIELD",
+        "TERM-SHIELD"
+      ],
+      "expected_ineligible": {
+        "CHILD-EDU": [
+          "ALREADY_HOLDS"
+        ],
+        "EQUITY-ULIP": [
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "RETIRE-INCOME": [
+          "AGE_BELOW_MIN"
+        ],
+        "WEALTH-PLUS": [
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "WHOLE-LIFE": [
+          "INCOME_BELOW_MIN"
+        ]
+      },
+      "tags": [
+        "holds_no_conflict_product",
+        "multiple_failures",
+        "rule_age_below_min",
+        "rule_already_holds",
+        "rule_income_below_min",
+        "rule_risk_tier_mismatch"
+      ]
+    },
+    {
+      "age": 68,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-034",
+      "customer_ref": "CUST-0034",
+      "description": "Low-risk customer aged 68 with annual income $72,000.00; existing policies: RETIRE-INCOME (ACTIVE), WHOLE-LIFE (MATURED).",
+      "expected_eligible": [
+        "WHOLE-LIFE"
+      ],
+      "expected_ineligible": {
+        "BALANCED-ULIP": [
+          "AGE_ABOVE_MAX",
+          "RISK_TIER_MISMATCH"
+        ],
+        "CHILD-EDU": [
+          "AGE_ABOVE_MAX",
+          "RISK_TIER_MISMATCH"
+        ],
+        "CRITICAL-CARE": [
+          "AGE_ABOVE_MAX"
+        ],
+        "EQUITY-ULIP": [
+          "AGE_ABOVE_MAX",
+          "RISK_TIER_MISMATCH"
+        ],
+        "FAMILY-TERM": [
+          "AGE_ABOVE_MAX"
+        ],
+        "HEALTH-BASIC": [
+          "AGE_ABOVE_MAX"
+        ],
+        "HEALTH-PREMIER": [
+          "AGE_ABOVE_MAX"
+        ],
+        "INCOME-SHIELD": [
+          "AGE_ABOVE_MAX"
+        ],
+        "RETIRE-INCOME": [
+          "ALREADY_HOLDS",
+          "POLICY_CONFLICT"
+        ],
+        "TERM-SHIELD": [
+          "AGE_ABOVE_MAX"
+        ],
+        "WEALTH-PLUS": [
+          "AGE_ABOVE_MAX",
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ]
+      },
+      "tags": [
+        "holds_annuity_active",
+        "holds_matured",
+        "multiple_failures",
+        "rule_age_above_max",
+        "rule_already_holds",
+        "rule_income_below_min",
+        "rule_policy_conflict",
+        "rule_risk_tier_mismatch"
+      ]
+    },
+    {
+      "age": 52,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-035",
+      "customer_ref": "CUST-0035",
+      "description": "Low-risk customer aged 52 with annual income $66,000.00; existing policies: WHOLE-LIFE (ACTIVE), CRITICAL-CARE (LAPSED).",
+      "expected_eligible": [
+        "CRITICAL-CARE",
+        "FAMILY-TERM",
+        "HEALTH-BASIC",
+        "HEALTH-PREMIER",
+        "INCOME-SHIELD",
+        "RETIRE-INCOME",
+        "TERM-SHIELD"
+      ],
+      "expected_ineligible": {
+        "BALANCED-ULIP": [
+          "RISK_TIER_MISMATCH"
+        ],
+        "CHILD-EDU": [
+          "AGE_ABOVE_MAX",
+          "RISK_TIER_MISMATCH"
+        ],
+        "EQUITY-ULIP": [
+          "AGE_ABOVE_MAX",
+          "RISK_TIER_MISMATCH"
+        ],
+        "WEALTH-PLUS": [
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "WHOLE-LIFE": [
+          "ALREADY_HOLDS",
+          "POLICY_CONFLICT"
+        ]
+      },
+      "tags": [
+        "holds_critical_lapsed",
+        "holds_whole_life_active",
+        "multiple_failures",
+        "rule_age_above_max",
+        "rule_already_holds",
+        "rule_income_below_min",
+        "rule_policy_conflict",
+        "rule_risk_tier_mismatch"
+      ]
+    },
+    {
+      "age": 29,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-036",
+      "customer_ref": "CUST-0036",
+      "description": "Medium-risk customer aged 29 with annual income $45,000.00; existing policies: INCOME-SHIELD (ACTIVE), TERM-SHIELD (ACTIVE).",
+      "expected_eligible": [
+        "BALANCED-ULIP",
+        "CHILD-EDU",
+        "CRITICAL-CARE",
+        "HEALTH-BASIC",
+        "HEALTH-PREMIER"
+      ],
+      "expected_ineligible": {
+        "EQUITY-ULIP": [
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "FAMILY-TERM": [
+          "POLICY_CONFLICT"
+        ],
+        "INCOME-SHIELD": [
+          "ALREADY_HOLDS",
+          "POLICY_CONFLICT"
+        ],
+        "RETIRE-INCOME": [
+          "AGE_BELOW_MIN"
+        ],
+        "TERM-SHIELD": [
+          "ALREADY_HOLDS",
+          "POLICY_CONFLICT"
+        ],
+        "WEALTH-PLUS": [
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "WHOLE-LIFE": [
+          "INCOME_BELOW_MIN"
+        ]
+      },
+      "tags": [
+        "multiple_active_policies",
+        "multiple_failures",
+        "rule_age_below_min",
+        "rule_already_holds",
+        "rule_income_below_min",
+        "rule_policy_conflict",
+        "rule_risk_tier_mismatch"
+      ]
+    },
+    {
+      "age": 30,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-037",
+      "customer_ref": "CUST-0037",
+      "description": "Low-risk customer aged 30 with annual income $120,000.00; existing policies: none.",
+      "expected_eligible": [
+        "CRITICAL-CARE",
+        "FAMILY-TERM",
+        "HEALTH-BASIC",
+        "HEALTH-PREMIER",
+        "INCOME-SHIELD",
+        "TERM-SHIELD",
+        "WHOLE-LIFE"
+      ],
+      "expected_ineligible": {
+        "BALANCED-ULIP": [
+          "RISK_TIER_MISMATCH"
+        ],
+        "CHILD-EDU": [
+          "RISK_TIER_MISMATCH"
+        ],
+        "EQUITY-ULIP": [
+          "RISK_TIER_MISMATCH"
+        ],
+        "RETIRE-INCOME": [
+          "AGE_BELOW_MIN"
+        ],
+        "WEALTH-PLUS": [
+          "RISK_TIER_MISMATCH"
+        ]
+      },
+      "tags": [
+        "risk_low",
+        "rule_age_below_min",
+        "rule_risk_tier_mismatch"
+      ]
+    },
+    {
+      "age": 30,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-038",
+      "customer_ref": "CUST-0038",
+      "description": "Medium-risk customer aged 30 with annual income $120,000.00; existing policies: none.",
+      "expected_eligible": [
+        "BALANCED-ULIP",
+        "CHILD-EDU",
+        "CRITICAL-CARE",
+        "FAMILY-TERM",
+        "HEALTH-BASIC",
+        "HEALTH-PREMIER",
+        "INCOME-SHIELD",
+        "TERM-SHIELD",
+        "WHOLE-LIFE"
+      ],
+      "expected_ineligible": {
+        "EQUITY-ULIP": [
+          "RISK_TIER_MISMATCH"
+        ],
+        "RETIRE-INCOME": [
+          "AGE_BELOW_MIN"
+        ],
+        "WEALTH-PLUS": [
+          "RISK_TIER_MISMATCH"
+        ]
+      },
+      "tags": [
+        "risk_medium",
+        "rule_age_below_min",
+        "rule_risk_tier_mismatch"
+      ]
+    },
+    {
+      "age": 30,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-039",
+      "customer_ref": "CUST-0039",
+      "description": "High-risk customer aged 30 with annual income $120,000.00; existing policies: none.",
+      "expected_eligible": [
+        "BALANCED-ULIP",
+        "CHILD-EDU",
+        "CRITICAL-CARE",
+        "EQUITY-ULIP",
+        "FAMILY-TERM",
+        "HEALTH-BASIC",
+        "HEALTH-PREMIER",
+        "INCOME-SHIELD",
+        "TERM-SHIELD",
+        "WEALTH-PLUS",
+        "WHOLE-LIFE"
+      ],
+      "expected_ineligible": {
+        "RETIRE-INCOME": [
+          "AGE_BELOW_MIN"
+        ]
+      },
+      "tags": [
+        "risk_high",
+        "rule_age_below_min"
+      ]
+    },
+    {
+      "age": 55,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-040",
+      "customer_ref": "CUST-0040",
+      "description": "High-risk customer aged 55 with annual income $110,000.00; existing policies: none.",
+      "expected_eligible": [
+        "BALANCED-ULIP",
+        "CRITICAL-CARE",
+        "FAMILY-TERM",
+        "HEALTH-BASIC",
+        "HEALTH-PREMIER",
+        "INCOME-SHIELD",
+        "RETIRE-INCOME",
+        "TERM-SHIELD",
+        "WEALTH-PLUS",
+        "WHOLE-LIFE"
+      ],
+      "expected_ineligible": {
+        "CHILD-EDU": [
+          "AGE_ABOVE_MAX"
+        ],
+        "EQUITY-ULIP": [
+          "AGE_ABOVE_MAX"
+        ]
+      },
+      "tags": [
+        "over_50",
+        "risk_high",
+        "rule_age_above_max"
+      ]
+    },
+    {
+      "age": 62,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-041",
+      "customer_ref": "CUST-0041",
+      "description": "Low-risk customer aged 62 with annual income $20,000.00; existing policies: none.",
+      "expected_eligible": [
+        "HEALTH-BASIC"
+      ],
+      "expected_ineligible": {
+        "BALANCED-ULIP": [
+          "AGE_ABOVE_MAX",
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "CHILD-EDU": [
+          "AGE_ABOVE_MAX",
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "CRITICAL-CARE": [
+          "INCOME_BELOW_MIN"
+        ],
+        "EQUITY-ULIP": [
+          "AGE_ABOVE_MAX",
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "FAMILY-TERM": [
+          "AGE_ABOVE_MAX",
+          "INCOME_BELOW_MIN"
+        ],
+        "HEALTH-PREMIER": [
+          "AGE_ABOVE_MAX",
+          "INCOME_BELOW_MIN"
+        ],
+        "INCOME-SHIELD": [
+          "AGE_ABOVE_MAX",
+          "INCOME_BELOW_MIN"
+        ],
+        "RETIRE-INCOME": [
+          "INCOME_BELOW_MIN"
+        ],
+        "TERM-SHIELD": [
+          "INCOME_BELOW_MIN"
+        ],
+        "WEALTH-PLUS": [
+          "AGE_ABOVE_MAX",
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "WHOLE-LIFE": [
+          "INCOME_BELOW_MIN"
+        ]
+      },
+      "tags": [
+        "low_income_senior",
+        "multiple_failures",
+        "rule_age_above_max",
+        "rule_income_below_min",
+        "rule_risk_tier_mismatch"
+      ]
+    },
+    {
+      "age": 23,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-042",
+      "customer_ref": "CUST-0042",
+      "description": "High-risk customer aged 23 with annual income $18,000.00; existing policies: none.",
+      "expected_eligible": [
+        "HEALTH-BASIC"
+      ],
+      "expected_ineligible": {
+        "BALANCED-ULIP": [
+          "INCOME_BELOW_MIN"
+        ],
+        "CHILD-EDU": [
+          "INCOME_BELOW_MIN"
+        ],
+        "CRITICAL-CARE": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN"
+        ],
+        "EQUITY-ULIP": [
+          "INCOME_BELOW_MIN"
+        ],
+        "FAMILY-TERM": [
+          "INCOME_BELOW_MIN"
+        ],
+        "HEALTH-PREMIER": [
+          "INCOME_BELOW_MIN"
+        ],
+        "INCOME-SHIELD": [
+          "INCOME_BELOW_MIN"
+        ],
+        "RETIRE-INCOME": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN"
+        ],
+        "TERM-SHIELD": [
+          "INCOME_BELOW_MIN"
+        ],
+        "WEALTH-PLUS": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN"
+        ],
+        "WHOLE-LIFE": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN"
+        ]
+      },
+      "tags": [
+        "multiple_failures",
+        "rule_age_below_min",
+        "rule_income_below_min",
+        "young_low_income"
+      ]
+    },
+    {
+      "age": 70,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-043",
+      "customer_ref": "CUST-0043",
+      "description": "High-risk customer aged 70 with annual income $30,000.00; existing policies: HEALTH-BASIC (LAPSED).",
+      "expected_eligible": [],
+      "expected_ineligible": {
+        "BALANCED-ULIP": [
+          "AGE_ABOVE_MAX",
+          "INCOME_BELOW_MIN"
+        ],
+        "CHILD-EDU": [
+          "AGE_ABOVE_MAX"
+        ],
+        "CRITICAL-CARE": [
+          "AGE_ABOVE_MAX"
+        ],
+        "EQUITY-ULIP": [
+          "AGE_ABOVE_MAX",
+          "INCOME_BELOW_MIN"
+        ],
+        "FAMILY-TERM": [
+          "AGE_ABOVE_MAX",
+          "INCOME_BELOW_MIN"
+        ],
+        "HEALTH-BASIC": [
+          "AGE_ABOVE_MAX"
+        ],
+        "HEALTH-PREMIER": [
+          "AGE_ABOVE_MAX",
+          "INCOME_BELOW_MIN"
+        ],
+        "INCOME-SHIELD": [
+          "AGE_ABOVE_MAX"
+        ],
+        "RETIRE-INCOME": [
+          "INCOME_BELOW_MIN"
+        ],
+        "TERM-SHIELD": [
+          "AGE_ABOVE_MAX"
+        ],
+        "WEALTH-PLUS": [
+          "AGE_ABOVE_MAX",
+          "INCOME_BELOW_MIN"
+        ],
+        "WHOLE-LIFE": [
+          "INCOME_BELOW_MIN"
+        ]
+      },
+      "tags": [
+        "multiple_failures",
+        "no_eligible_products",
+        "rule_age_above_max",
+        "rule_income_below_min",
+        "senior_lapsed_health"
+      ]
+    },
+    {
+      "age": 48,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-044",
+      "customer_ref": "CUST-0044",
+      "description": "Medium-risk customer aged 48 with annual income $61,000.00; existing policies: FAMILY-TERM (ACTIVE).",
+      "expected_eligible": [
+        "BALANCED-ULIP",
+        "CHILD-EDU",
+        "CRITICAL-CARE",
+        "HEALTH-BASIC",
+        "HEALTH-PREMIER",
+        "INCOME-SHIELD",
+        "RETIRE-INCOME",
+        "WHOLE-LIFE"
+      ],
+      "expected_ineligible": {
+        "EQUITY-ULIP": [
+          "RISK_TIER_MISMATCH"
+        ],
+        "FAMILY-TERM": [
+          "ALREADY_HOLDS",
+          "POLICY_CONFLICT"
+        ],
+        "TERM-SHIELD": [
+          "POLICY_CONFLICT"
+        ],
+        "WEALTH-PLUS": [
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ]
+      },
+      "tags": [
+        "holds_family_term",
+        "multiple_failures",
+        "rule_already_holds",
+        "rule_income_below_min",
+        "rule_policy_conflict",
+        "rule_risk_tier_mismatch"
+      ]
+    },
+    {
+      "age": 57,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-045",
+      "customer_ref": "CUST-0045",
+      "description": "Medium-risk customer aged 57 with annual income $250,000.00; existing policies: EQUITY-ULIP (CANCELLED), HEALTH-PREMIER (ACTIVE).",
+      "expected_eligible": [
+        "BALANCED-ULIP",
+        "CRITICAL-CARE",
+        "FAMILY-TERM",
+        "INCOME-SHIELD",
+        "RETIRE-INCOME",
+        "TERM-SHIELD",
+        "WHOLE-LIFE"
+      ],
+      "expected_ineligible": {
+        "CHILD-EDU": [
+          "AGE_ABOVE_MAX"
+        ],
+        "EQUITY-ULIP": [
+          "AGE_ABOVE_MAX",
+          "RISK_TIER_MISMATCH"
+        ],
+        "HEALTH-BASIC": [
+          "POLICY_CONFLICT"
+        ],
+        "HEALTH-PREMIER": [
+          "ALREADY_HOLDS",
+          "POLICY_CONFLICT"
+        ],
+        "WEALTH-PLUS": [
+          "RISK_TIER_MISMATCH"
+        ]
+      },
+      "tags": [
+        "holds_equity_cancelled",
+        "holds_premier_active",
+        "multiple_failures",
+        "rule_age_above_max",
+        "rule_already_holds",
+        "rule_policy_conflict",
+        "rule_risk_tier_mismatch"
+      ]
+    },
+    {
+      "age": 27,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-046",
+      "customer_ref": "CUST-0046",
+      "description": "Low-risk customer aged 27 with annual income $33,000.00; existing policies: none.",
+      "expected_eligible": [
+        "CRITICAL-CARE",
+        "HEALTH-BASIC",
+        "INCOME-SHIELD",
+        "TERM-SHIELD"
+      ],
+      "expected_ineligible": {
+        "BALANCED-ULIP": [
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "CHILD-EDU": [
+          "RISK_TIER_MISMATCH"
+        ],
+        "EQUITY-ULIP": [
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "FAMILY-TERM": [
+          "INCOME_BELOW_MIN"
+        ],
+        "HEALTH-PREMIER": [
+          "INCOME_BELOW_MIN"
+        ],
+        "RETIRE-INCOME": [
+          "AGE_BELOW_MIN",
+          "INCOME_BELOW_MIN"
+        ],
+        "WEALTH-PLUS": [
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "WHOLE-LIFE": [
+          "INCOME_BELOW_MIN"
+        ]
+      },
+      "tags": [
+        "multiple_failures",
+        "rule_age_below_min",
+        "rule_income_below_min",
+        "rule_risk_tier_mismatch",
+        "typical_young_saver"
+      ]
+    },
+    {
+      "age": 36,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-047",
+      "customer_ref": "CUST-0047",
+      "description": "Medium-risk customer aged 36 with annual income $72,000.00; existing policies: none.",
+      "expected_eligible": [
+        "BALANCED-ULIP",
+        "CHILD-EDU",
+        "CRITICAL-CARE",
+        "FAMILY-TERM",
+        "HEALTH-BASIC",
+        "HEALTH-PREMIER",
+        "INCOME-SHIELD",
+        "TERM-SHIELD",
+        "WHOLE-LIFE"
+      ],
+      "expected_ineligible": {
+        "EQUITY-ULIP": [
+          "RISK_TIER_MISMATCH"
+        ],
+        "RETIRE-INCOME": [
+          "AGE_BELOW_MIN"
+        ],
+        "WEALTH-PLUS": [
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ]
+      },
+      "tags": [
+        "multiple_failures",
+        "rule_age_below_min",
+        "rule_income_below_min",
+        "rule_risk_tier_mismatch",
+        "typical_family"
+      ]
+    },
+    {
+      "age": 42,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-048",
+      "customer_ref": "CUST-0048",
+      "description": "High-risk customer aged 42 with annual income $105,000.00; existing policies: TERM-SHIELD (ACTIVE), HEALTH-PREMIER (ACTIVE).",
+      "expected_eligible": [
+        "BALANCED-ULIP",
+        "CHILD-EDU",
+        "CRITICAL-CARE",
+        "EQUITY-ULIP",
+        "INCOME-SHIELD",
+        "WEALTH-PLUS",
+        "WHOLE-LIFE"
+      ],
+      "expected_ineligible": {
+        "FAMILY-TERM": [
+          "POLICY_CONFLICT"
+        ],
+        "HEALTH-BASIC": [
+          "POLICY_CONFLICT"
+        ],
+        "HEALTH-PREMIER": [
+          "ALREADY_HOLDS",
+          "POLICY_CONFLICT"
+        ],
+        "RETIRE-INCOME": [
+          "AGE_BELOW_MIN"
+        ],
+        "TERM-SHIELD": [
+          "ALREADY_HOLDS",
+          "POLICY_CONFLICT"
+        ]
+      },
+      "tags": [
+        "multiple_active_policies",
+        "multiple_failures",
+        "rule_age_below_min",
+        "rule_already_holds",
+        "rule_policy_conflict"
+      ]
+    },
+    {
+      "age": 63,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-049",
+      "customer_ref": "CUST-0049",
+      "description": "Low-risk customer aged 63 with annual income $58,000.00; existing policies: CRITICAL-CARE (ACTIVE).",
+      "expected_eligible": [
+        "HEALTH-BASIC",
+        "RETIRE-INCOME",
+        "TERM-SHIELD"
+      ],
+      "expected_ineligible": {
+        "BALANCED-ULIP": [
+          "AGE_ABOVE_MAX",
+          "RISK_TIER_MISMATCH"
+        ],
+        "CHILD-EDU": [
+          "AGE_ABOVE_MAX",
+          "RISK_TIER_MISMATCH"
+        ],
+        "CRITICAL-CARE": [
+          "ALREADY_HOLDS",
+          "POLICY_CONFLICT"
+        ],
+        "EQUITY-ULIP": [
+          "AGE_ABOVE_MAX",
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "FAMILY-TERM": [
+          "AGE_ABOVE_MAX"
+        ],
+        "HEALTH-PREMIER": [
+          "AGE_ABOVE_MAX"
+        ],
+        "INCOME-SHIELD": [
+          "AGE_ABOVE_MAX"
+        ],
+        "WEALTH-PLUS": [
+          "AGE_ABOVE_MAX",
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ],
+        "WHOLE-LIFE": [
+          "INCOME_BELOW_MIN"
+        ]
+      },
+      "tags": [
+        "holds_critical_active",
+        "multiple_failures",
+        "rule_age_above_max",
+        "rule_already_holds",
+        "rule_income_below_min",
+        "rule_policy_conflict",
+        "rule_risk_tier_mismatch"
+      ]
+    },
+    {
+      "age": 31,
+      "as_of": "2025-01-01",
+      "case_id": "EVAL-050",
+      "customer_ref": "CUST-0050",
+      "description": "Medium-risk customer aged 31 with annual income $64,000.00; existing policies: HEALTH-BASIC (LAPSED), TERM-SHIELD (CANCELLED).",
+      "expected_eligible": [
+        "BALANCED-ULIP",
+        "CHILD-EDU",
+        "CRITICAL-CARE",
+        "FAMILY-TERM",
+        "HEALTH-BASIC",
+        "HEALTH-PREMIER",
+        "INCOME-SHIELD",
+        "TERM-SHIELD",
+        "WHOLE-LIFE"
+      ],
+      "expected_ineligible": {
+        "EQUITY-ULIP": [
+          "RISK_TIER_MISMATCH"
+        ],
+        "RETIRE-INCOME": [
+          "AGE_BELOW_MIN"
+        ],
+        "WEALTH-PLUS": [
+          "INCOME_BELOW_MIN",
+          "RISK_TIER_MISMATCH"
+        ]
+      },
+      "tags": [
+        "holds_lapsed_and_cancelled",
+        "multiple_failures",
+        "rule_age_below_min",
+        "rule_income_below_min",
+        "rule_risk_tier_mismatch"
+      ]
+    }
+  ],
+  "meta": {
+    "as_of": "2025-01-01",
+    "generator_version": 1,
+    "seed": 42
+  }
+}
