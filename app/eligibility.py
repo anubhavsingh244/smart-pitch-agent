@@ -208,7 +208,7 @@ def _decide(
     if product.risk_tier > customer.risk_tier:
         product_tier = RiskTier(product.risk_tier).name
         customer_tier = RiskTier(customer.risk_tier).name
-        message = f"Product risk {product_tier} exceeds the customer's risk tolerance {customer_tier}."
+        message = f"Product risk {product_tier} exceeds the customer's tolerance {customer_tier}."
         failures.append(RuleFailure(RuleCode.RISK_TIER_MISMATCH, message))
     return ProductDecision(
         product_id=product.product_id,
