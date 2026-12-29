@@ -400,12 +400,17 @@ class PitchSchema(strawberry.Schema):
         """Unexpected errors are logged by MaskUnexpectedErrors; expected ones are not noise."""
 
 
+# Extensions are passed as factories so every request gets fresh instances; a shared instance
+# would share its execution context between concurrent requests.
 schema = PitchSchema(
     query=Query,
     mutation=Mutation,
     extensions=[
-        QueryDepthLimiter(max_depth=MAX_QUERY_DEPTH),
-        MaskUnexpectedErrors(should_mask_error=is_unexpected, error_message=INTERNAL_ERROR_MESSAGE),
+        lambda: QueryDepthLimiter(max_depth=MAX_QUERY_DEPTH),
+        lambda: MaskUnexpectedErrors(
+            should_mask_error=is_unexpected,
+            error_message=INTERNAL_ERROR_MESSAGE,
+        ),
     ],
 )
 
