@@ -303,7 +303,6 @@ async def _sync_chunks(
                 "embedded_text": embedded,
             }
         )
-    stale = [row["chunk_key"] for row in rows if row["chunk_key"] not in existing]
     stale = sorted(set(existing) - {row["chunk_key"] for row in rows})
     new_rows = [row for row in rows if row["chunk_key"] not in existing]
     changed = [
