@@ -45,10 +45,15 @@ PRICING_USD_PER_MTOK: dict[tuple[str, str], tuple[Decimal, Decimal]] = {
     ("openai", "gpt-4.1-mini"): (Decimal("0.40"), Decimal("1.60")),
     ("azure_openai", "gpt-4o-mini"): (Decimal("0.15"), Decimal("0.60")),
     ("azure_openai", "gpt-4o"): (Decimal("2.50"), Decimal("10.00")),
+    # The default Groq model in the UI and README; Groq lists it at $0.33 / $0.71.
+    ("groq", "openai/gpt-oss-120b"): (Decimal("0.33"), Decimal("0.71")),
     ("groq", "llama-3.3-70b-versatile"): (Decimal("0.59"), Decimal("0.79")),
     ("groq", "llama-3.1-8b-instant"): (Decimal("0.05"), Decimal("0.08")),
     ("google_genai", "gemini-2.0-flash"): (Decimal("0.10"), Decimal("0.40")),
     ("google_genai", "gemini-2.5-flash"): (Decimal("0.30"), Decimal("2.50")),
+    # The default Gemini model. Google's paid-tier list price from 1 January 2027; it is
+    # $0.75 / $3.75 through 31 December 2026, and the free tier is free of charge.
+    ("google_genai", "gemini-3.8-flash"): (Decimal("1.50"), Decimal("7.50")),
 }
 
 _registered_secrets: ContextVar[tuple[str, ...]] = ContextVar("registered_secrets", default=())
