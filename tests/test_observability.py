@@ -22,7 +22,11 @@ from app.observability import (
 
 @pytest.fixture
 def json_logs(capsys: pytest.CaptureFixture[str]) -> Iterator[pytest.CaptureFixture[str]]:
-    configure_logging("INFO")
+    """Captured stdout for tests that call ``configure_logging`` in their own body.
+
+    pytest replaces the captured stream between the setup and call phases, so a handler
+    created during fixture setup would write to a closed stream.
+    """
     yield capsys
     root = logging.getLogger()
     for handler in [h for h in root.handlers if h.get_name() == "smart-pitch-json"]:
@@ -37,6 +41,7 @@ def lines(capsys: pytest.CaptureFixture[str]) -> list[dict[str, object]]:
 
 
 def test_every_line_is_a_json_object(json_logs: pytest.CaptureFixture[str]) -> None:
+    configure_logging("INFO")
     structlog.contextvars.bind_contextvars(request_id="req-1")
     structlog.get_logger("test").info("demo.event", answer=42)
     logging.getLogger("stdlib").warning("plain stdlib message")
@@ -50,6 +55,7 @@ def test_every_line_is_a_json_object(json_logs: pytest.CaptureFixture[str]) -> N
 
 
 def test_secrets_are_redacted(json_logs: pytest.CaptureFixture[str]) -> None:
+    configure_logging("INFO")
     register_secret("registered-secret-value")
     try:
         raise RuntimeError("provider said registered-secret-value is invalid")
@@ -71,6 +77,7 @@ def test_secrets_are_redacted(json_logs: pytest.CaptureFixture[str]) -> None:
 
 
 async def test_request_ids_are_generated_or_echoed(json_logs: pytest.CaptureFixture[str]) -> None:
+    configure_logging("INFO")
     app = FastAPI()
     app.add_middleware(RequestContextMiddleware)
 

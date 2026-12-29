@@ -199,14 +199,16 @@ async def test_nested_fields_use_a_constant_number_of_queries(gql: GraphQLClient
         "query($n: Int!) { customers(limit: $n) { advisor { advisorCode } "
         "policies { product { code } } } }"
     )
+    counts: list[int] = []
     event.listen(gql.engine.sync_engine, "before_cursor_execute", record)
     try:
-        await gql.execute(query, {"n": 5})
-        small = len(statements)
-        statements.clear()
-        await gql.execute(query, {"n": 40})
-        large = len(statements)
+        # Both pages include customers with policies, so every nested level is loaded.
+        for size in (30, 60):
+            statements.clear()
+            result = await gql.execute(query, {"n": size})
+            assert any(row["policies"] for row in result["data"]["customers"])
+            counts.append(len(statements))
     finally:
         event.remove(gql.engine.sync_engine, "before_cursor_execute", record)
-    assert small == large
-    assert large <= 5
+    # One query each for customers, advisors, policies, and products.
+    assert counts[0] == counts[1] <= 4
