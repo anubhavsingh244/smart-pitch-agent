@@ -165,6 +165,8 @@ jobs:
           docker compose cp api:/srv/reports/eval_report.json reports/eval_report.json
           docker compose cp api:/srv/reports/eval_report.md reports/eval_report.md
           echo "::notice title=eval metrics::$(jq -c '.metrics' reports/eval_report.json)"
+          # reports/ is git-ignored, so show the regenerated Markdown report on the run page too.
+          bash .github/annotate.sh "eval report" reports/eval_report.md notice
           # The eval ran a no-eligible-products case with persist=False: no record may appear.
           first_id="$(curl -fsS -X POST http://127.0.0.1:8000/graphql -H 'Content-Type: application/json' \
             -d '{"query": "{ customers(limit: 1) { id } }"}' | jq -r '.data.customers[0].id')"
