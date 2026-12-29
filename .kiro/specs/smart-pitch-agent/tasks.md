@@ -4,7 +4,7 @@
 
 The plan builds the system bottom-up: scaffolding and schema first, then the pure eligibility engine, synthetic data and seeding, retrieval, the LLM factory and observability, the LangGraph workflow, the REST and GraphQL APIs, the UI, containers, evals, CI, and documentation. Each task leaves the code runnable and tested. Requirement references point to `requirements.md`; property numbers point to the Correctness Properties in `design.md`.
 
-Work is delivered in passes. **Pass 1 (task groups 1 to 6) is complete**: CI runs lint and the full test suite, including the PostgreSQL tests, on every push. Pass 1 also pulled forward drafts of the Compose file, both Dockerfiles, a `/health`-only `app/main.py`, and the CI workflow, so the stack and the tests can run; those items stay open below until their own tasks verify them.
+Work is delivered in passes. **Pass 1 (task groups 1 to 6) and Pass 2 (task groups 7 to 14) are complete**: CI runs lint and the full test suite, including the PostgreSQL and Redis Stack tests, on every push, and any test failure fails the build. Pass 1 also pulled forward drafts of the Compose file, both Dockerfiles, and the CI workflow, so the stack and the tests can run; those items stay open below until their own tasks verify them. Pass 3 covers task groups 15 to 20.
 
 ## Tasks
 
@@ -109,49 +109,50 @@ Work is delivered in passes. **Pass 1 (task groups 1 to 6) is complete**: CI run
     - **Property 8: Seeding is idempotent** (snapshot comparison across two runs)
     - **Validates: Requirements 4.2, 4.3, 4.6**
 
-- [ ] 7. Implement eligibility-filtered retrieval
-  - [ ] 7.1 Implement `app/rag/retriever.py`
+- [x] 7. Implement eligibility-filtered retrieval
+  - [x] 7.1 Implement `app/rag/retriever.py`
     - `RetrievedChunk`; `build_retrieval_query` from goals, age, marital status, dependents, Risk_Tier, and eligible categories only
     - `retrieve`: empty set returns `[]` without a query; `top_k` outside 1 to 20 raises `ValueError`; `SET LOCAL hnsw.iterative_scan = strict_order` then the two-level SQL from the design, with the query vector passed as text and cast
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6_
-  - [ ] 7.2 Write `tests/test_retriever.py`
-    - Fixture chunks for several products with controlled vectors from `FakeEmbedder.fixed`
+  - [x] 7.2 Write `tests/test_retriever.py`
+    - Fixture chunks for two products, inserted with SQL, whose unit vectors sit at known angles to the query
     - Results never include chunks outside the eligible set; order follows cosine distance with chunk-ID tie-break; `top_k` respected; `score = 1 - distance`; empty set issues no SQL; query text excludes name and contact details
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.6, 19.4_
   - [ ]* 7.3 Write property test for retrieval filtering
-    - **Property 6: Retrieval never leaks ineligible chunks**
+    - **Property 6: Retrieval never leaks ineligible chunks** (not written yet; the example tests in 7.2 cover the filter)
     - **Validates: Requirements 8.1, 8.2, 8.4, 8.5**
 
-- [ ] 8. Checkpoint: make sure all tests pass
-  - Run lint and the full suite; ask the user if questions arise.
+- [x] 8. Checkpoint: make sure all tests pass
+  - Lint and the full suite pass in CI.
 
-- [ ] 9. Implement the LLM factory and observability
-  - [ ] 9.1 Implement `app/agent/llm.py`
+- [x] 9. Implement the LLM factory and observability
+  - [x] 9.1 Implement `app/agent/llm.py`
     - `SUPPORTED_PROVIDERS`, `PROVIDER_ALIASES`, case-insensitive `normalize_provider`, `UnsupportedProviderError`, `LLMRequestConfig`
     - `build_chat_model` via `init_chat_model` with explicit `api_key`, temperature, `max_retries`, timeout, and Azure kwargs; `classify_provider_error`
     - _Requirements: 10.7, 13.3, 13.5, 13.6, 13.8_
-  - [ ] 9.2 Write `tests/test_llm_factory.py`
+  - [x] 9.2 Write `tests/test_llm_factory.py`
     - Monkeypatch `init_chat_model` to capture kwargs: aliases, casing, unsupported providers, Azure kwargs, a new instance per call, the header key passed even when decoy provider env vars exist; error classification for 401, 403, 429, 500 and Google-style exceptions
     - _Requirements: 13.3, 13.4, 13.5, 13.6, 13.8_
-  - [ ] 9.3 Implement `app/observability.py`
-    - structlog JSON chain with stdlib integration; `RequestContextMiddleware`; request-scoped secret registry and `redact_secrets`; `PRICING_USD_PER_MTOK` and `estimate_cost`; switch `scripts/seed_db.py` to the shared logging setup
+  - [x] 9.3 Implement `app/observability.py`
+    - structlog JSON chain with stdlib integration; `RequestContextMiddleware`; request-scoped secret registry and `redact_secrets`; `PRICING_USD_PER_MTOK` and `estimate_cost`; `scripts/seed_db.py` now uses the shared `configure_logging`
     - _Requirements: 17.1, 17.2, 17.5, 17.7_
-  - [ ] 9.4 Write `tests/test_observability.py`
+  - [x] 9.4 Write `tests/test_observability.py`
     - One JSON object per line with timestamp, level, event, request ID; request ID echoed or generated; redaction of keys, registered secrets inside exception text, and key formats; cost for known and unknown models
     - _Requirements: 17.1, 17.2, 17.5, 17.7_
   - [ ]* 9.5 Write property tests for redaction and cost
     - **Property 20: Redaction removes secrets**
     - **Property 21: Cost estimation is exact**
+    - Not written yet; the example tests in 9.4 cover redaction and cost
     - **Validates: Requirements 17.5, 17.7**
 
-- [ ] 10. Implement the compliance checker and the LangGraph workflow
-  - [ ] 10.1 Implement `app/agent/state.py`
+- [x] 10. Implement the compliance checker and the LangGraph workflow
+  - [x] 10.1 Implement `app/agent/state.py`
     - `PitchState` with reducers; `DraftCitation`, `PitchDraft`; `PitchRunContext` with optional `llm`, injectable `clock`, and `persist`
     - _Requirements: 9.6, 10.1, 10.6, 18.9_
-  - [ ] 10.2 Implement `app/agent/compliance.py`
+  - [x] 10.2 Implement `app/agent/compliance.py`
     - `normalize_text`, `extract_figures`, the Prohibited_Claim patterns in one tuple, `check_draft` with all eight checks plus `MALFORMED_OUTPUT`, and `check_edit` for advisor edits
     - _Requirements: 7.3, 7.4, 10.5, 11.1 to 11.9, 11.13, 12.4_
-  - [ ] 10.3 Write `tests/test_compliance.py`
+  - [x] 10.3 Write `tests/test_compliance.py`
     - A clean draft passes; one failing example per issue code; curly quotes and case differences still match; `$50k` equals `$50,000`; "guaranteed death benefit" is allowed while "guaranteed returns" is not; stable issue order; `check_edit` rejects an edit that adds a banned phrase, a new figure, or an ineligible product name; the generator's pattern list equals the compliance list
     - _Requirements: 7.3, 7.4, 11.1 to 11.9, 12.4, 12.5_
   - [ ]* 10.4 Write property tests for the compliance checker
@@ -160,68 +161,73 @@ Work is delivered in passes. **Pass 1 (task groups 1 to 6) is complete**: CI run
     - **Property 11: Ineligible products are always rejected**
     - **Property 12: Ungrounded figures are rejected**
     - **Property 13: Compliance checking is deterministic**
+    - Partly done: Hypothesis tests cover Property 9 and the verbatim half of Property 10; fabricated quotes and Properties 11 to 13 have example tests in 10.3 only
     - **Validates: Requirements 7.3, 7.4, 11.1, 11.4, 11.7, 11.9, 12.4**
-  - [ ] 10.5 Implement `app/agent/prompts.py`
+  - [x] 10.5 Implement `app/agent/prompts.py`
     - System prompt, user prompt (no contact details, date of birth, or ineligible product names and codes), and retry suffix with the previous issues
     - _Requirements: 7.1, 7.2, 10.2, 10.3, 10.4_
-  - [ ] 10.6 Implement `app/agent/graph.py`
-    - The six workflow nodes plus `record_outcome`, wrapped by `timed_node`; pure routers; `generate_pitch` with structured output and usage accumulation; `compliance_check` setting status, `drafted_at`, and latency
+  - [x] 10.6 Implement `app/agent/graph.py`
+    - The six workflow nodes plus `record_outcome`, wrapped by `node_timer`; pure routers; `generate_pitch` with structured output and usage accumulation; `compliance_check` setting status, `drafted_at`, and latency
     - `human_approval` calls `interrupt` first, then writes the `approved` record (`advisor_edited` and diff when the text changed); `record_outcome` writes `rejected_compliance` and `no_eligible_products` records; both use `INSERT ... ON CONFLICT (thread_id) DO NOTHING` and honor `persist`
-    - `build_graph(checkpointer)` and the `workflow.run.summary` event
+    - `build_graph(checkpointer)`; `PitchService` logs the `workflow.run.summary` event after each generate and approve call
     - _Requirements: 7.5, 9.1 to 9.5, 10.1, 10.5, 10.6, 10.8, 11.10, 11.11, 11.12, 12.1 to 12.3, 12.6 to 12.10, 17.3, 17.4, 17.6_
-  - [ ] 10.7 Write `tests/test_agent_graph.py` with the scripted fake model
+  - [x] 10.7 Write `tests/test_agent_graph.py` with the scripted fake model
     - `ScriptedChatModel` and `FailingChatModel` in `tests/fakes.py`; `InMemorySaver`
     - Success path pauses at `human_approval` with no Pitch_Record; one failure then a pass; three failures write one `rejected_compliance` record with 3 history entries; malformed output counts as an attempt; no eligible products writes one `no_eligible_products` record without Retriever or model calls
     - Resume without edits gives `approved` with `advisor_edited` false; resume with a compliant edit gives `approved` with a diff; a repeated resume keeps one record; latency excludes the approval wait; usage sums across retries; a provider failure stops the run without a record; `persist=False` writes nothing
     - _Requirements: 7.5, 10.5, 10.6, 10.8, 11.10 to 11.12, 12.1 to 12.3, 12.6, 12.9, 12.10, 18.9, 19.5_
-  - [ ] 10.8 Wire and test the Redis checkpointer
-    - Helper that creates `AsyncRedisSaver` from `REDIS_URL` and awaits `asetup()`; integration test that pauses a run, builds a second graph on the same Redis, resumes it, and scans every Redis key and value for the API key
+  - [x] 10.8 Wire and test the Redis checkpointer
+    - `redis_checkpointer(redis_url)` in `app/agent/checkpoint.py` creates `AsyncRedisSaver` and awaits `asetup()`; the integration test pauses a run, builds a second graph on the same Redis, resumes it, and scans every Redis key and value for the API key
+    - The test uses Redis database 0, because RediSearch indexes exist only there
     - _Requirements: 9.5, 9.7, 9.8, 13.7_
   - [ ]* 10.9 Write property tests for workflow guarantees
     - **Property 14: Retries are bounded and every outcome is recorded**
     - **Property 15: Only eligible data reaches the model**
     - **Property 16: Credentials are never persisted or logged**
+    - Not written as randomized tests; 10.7, 10.8, and 12.4 check each guarantee with examples (bounded retries and recorded outcomes, eligible-only prompts, and the key absent from state, checkpoints, records, Redis, responses, and logs)
     - **Validates: Requirements 7.1, 7.2, 9.6, 10.4, 11.10 to 11.12, 12.8, 13.7, 17.7**
 
-- [ ] 11. Checkpoint: make sure all tests pass
-  - Confirm the agent tests need no network access or real keys; ask the user if questions arise.
+- [x] 11. Checkpoint: make sure all tests pass
+  - The agent tests use `ScriptedChatModel`, `FailingChatModel`, and `FakeEmbedder`, so they need no network access or real keys.
 
-- [ ] 12. Implement the pitch service and REST API
-  - [ ] 12.1 Implement `app/pitch_service.py`
+- [x] 12. Implement the pitch service and REST API
+  - [x] 12.1 Implement `app/pitch_service.py`
     - `generate`: customer check before model creation, new `uuid4` thread, `as_of` from settings or UTC today, model in runtime context and only `thread_id` in `configurable`, response mapping including `pitch_id` for terminal outcomes, provider errors as `LLMProviderError(kind)`
     - `approve`: `ThreadNotFound`, `NotAwaitingApproval`, `check_edit` on changed text raising `EditedPitchNotCompliant(issues)` without resuming, then `Command(resume=...)` with a context without a model
     - _Requirements: 9.6, 12.4, 12.5, 12.10, 13.6, 14.1, 14.2, 14.3, 14.5, 14.6_
-  - [ ] 12.2 Implement `app/schemas.py` and `app/api/routes.py`
+  - [x] 12.2 Implement `app/schemas.py` and `app/api/routes.py`
     - Header dependency with optional headers, 400 `missing_llm_headers` and `unsupported_llm_provider`, Azure endpoint check, `SecretStr` wrapping, and secret registration
     - `POST /pitches/generate`, `POST /pitches/{thread_id}/approve` (no LLM headers; `edited_pitch` trimmed, 1 to 10,000 characters; 422 `edited_pitch_noncompliant` with issues), `GET /health` with four timed checks
-    - Uniform error shape with optional `details`, 422 without input echo, 429 with `Retry-After`, 502 provider errors, 503 `dependency_unavailable`, 500 catch-all; header descriptions in OpenAPI
+    - Uniform error shape with optional `details`, 422 without input echo, 429 with `Retry-After`, 502 provider errors, 503 `dependency_unavailable`, a 500 catch-all in `RequestContextMiddleware` so the response keeps the request ID; header descriptions in OpenAPI
     - _Requirements: 13.1, 13.2, 13.4, 13.5, 13.9, 14.1 to 14.11_
-  - [ ] 12.3 Replace the Pass 1 `app/main.py`
+  - [x] 12.3 Replace the Pass 1 `app/main.py`
     - Lifespan: logging, engine and session factory, Redis and checkpointer setup, Embedder load and dimension check against `EMBEDDING_DIM` and the column type, graph compilation, `PitchService`; clean shutdown; mount REST, `/graphql`, middleware, and handlers
+    - Tests pass ready-made services to `create_app`; the full lifespan with FastEmbed and Redis first runs in the container in 16.4
     - _Requirements: 5.3, 9.5, 15.1, 17.2_
-  - [ ] 12.4 Write `tests/test_api.py`
+  - [x] 12.4 Write `tests/test_api.py`
     - Every combination of missing or blank LLM headers returns 400 and never invokes the workflow; unsupported provider; Azure without endpoint; unknown customer 404; approve 404, 409, 422 (validation and non-compliant edit, thread still paused); provider errors 502 and 429; health 200 and 503; error shape and request ID; the API key never appears in responses or captured logs
     - _Requirements: 12.5, 13.1, 13.2, 13.4, 13.5, 13.7, 14.2, 14.4 to 14.10, 19.6_
-  - [ ]* 12.5 Write property tests for header validation and approval
-    - **Property 17: Missing headers are always rejected**
-    - **Property 18: Exactly one record per thread**
-    - **Property 19: Non-compliant edits never resume the workflow**
+  - [x]* 12.5 Write property tests for header validation and approval
+    - **Property 17: Missing headers are always rejected** (checked exhaustively over all 14 missing or blank header combinations)
+    - **Property 18: Exactly one record per thread** (repeated and concurrent approvals)
+    - **Property 19: Non-compliant edits never resume the workflow** (a rejected edit leaves the thread paused and writes no record)
+    - Properties 18 and 19 are checked with examples, not randomized generation
     - **Validates: Requirements 12.3 to 12.6, 12.10, 13.2, 14.6**
 
-- [ ] 13. Implement the GraphQL API
-  - [ ] 13.1 Implement `app/graphql/schema.py`
+- [x] 13. Implement the GraphQL API
+  - [x] 13.1 Implement `app/graphql/schema.py`
     - Types, enums (including `PitchStatus` with all three outcomes), and scalars from the design; queries `customers`, `customer`, `recommendedProducts`, `pitchHistory`; mutation `approvePitch`
-    - `NotFoundError` and `BadUserInputError` with `extensions.code`; non-compliant edits as `BAD_USER_INPUT` with `extensions.issues`; `MaskErrors` returning `INTERNAL_SERVER_ERROR`; `process_errors` logging with request ID; `QueryDepthLimiter(max_depth=10)`; GraphiQL enabled
+    - `NotFoundError` and `BadUserInputError` with `extensions.code`; non-compliant edits as `BAD_USER_INPUT` with `extensions.issues`; a `MaskErrors` subclass that logs the original error with the request ID and returns `INTERNAL_SERVER_ERROR`; `process_errors` is a no-op so expected errors are not logged as failures; `QueryDepthLimiter(max_depth=10)`; extensions passed as per-request factories; GraphiQL enabled
     - _Requirements: 15.1, 15.5 to 15.9, 15.11_
-  - [ ] 13.2 Implement `app/graphql/resolvers.py`
-    - `get_context` with one session, DataLoaders, `PitchService`, settings, and request ID; resolvers that use `eligibility.age_on` and `eligibility.evaluate` without re-implementing rules; `pitchHistory` over every status, newest first; ID and `limit` validation
+  - [x] 13.2 Implement `app/graphql/resolvers.py`
+    - `get_context` with one session (queries serialized by `Database`), DataLoaders, `PitchService`, and settings; the request ID comes from the logging context bound by the middleware; resolvers that use `eligibility.age_on` and `eligibility.evaluate` without re-implementing rules; `pitchHistory` over every status, newest first; ID and `limit` validation
     - _Requirements: 6.12, 15.2 to 15.8, 15.10_
-  - [ ] 13.3 Write `tests/test_graphql.py`
+  - [x] 13.3 Write `tests/test_graphql.py`
     - Success path for every query and the mutation; `NOT_FOUND`, `BAD_USER_INPUT` (arguments and non-compliant edits), `CONFLICT`, and masked `INTERNAL_SERVER_ERROR` with the original logged; depth limit; a constant SQL statement count when resolving policies and products for many customers
     - _Requirements: 15.2 to 15.11, 19.3_
 
-- [ ] 14. Checkpoint: make sure all tests pass
-  - Run the full suite with coverage and confirm `app/eligibility.py` is at 100%; ask the user if questions arise.
+- [x] 14. Checkpoint: make sure all tests pass
+  - CI: 236 tests pass with none skipped, and `app/eligibility.py` has 100% line and branch coverage.
 
 - [ ] 15. Build the Advisor UI
   - [ ] 15.1 Replace the placeholder `ui/app.py`
@@ -261,8 +267,8 @@ Work is delivered in passes. **Pass 1 (task groups 1 to 6) is complete**: CI run
 
 - [ ] 18. Add continuous integration
   - [ ] 18.1 Finalize `.github/workflows/ci.yml` (drafted in Pass 1)
-    - Already runs `ruff check`, `ruff format --check`, `pytest` with `pgvector/pgvector:0.8.0-pg16` and `redis/redis-stack:latest` services, the eligibility coverage gate, and buildx builds of both images with `push: false`; read-only permissions; failures surface as annotations via `.github/annotate.sh`
-    - Remaining: switch to `uv sync --locked` now that `uv.lock` is committed, and move actions to Node 24 releases
+    - Already runs `ruff check`, `ruff format --check`, `pytest` with `pgvector/pgvector:0.8.0-pg16` and `redis/redis-stack:latest` (database 0) services, the eligibility coverage gate, and buildx builds of both images with `push: false`; read-only permissions; any test failure fails the job (`set -o pipefail`), and failures and warnings surface as annotations via `.github/annotate.sh`
+    - Remaining: switch to `uv sync --locked` now that `uv.lock` is committed, move actions to Node 24 releases, and remove `generate-data.yml`
     - _Requirements: 19.1, 20.1 to 20.5_
   - [ ] 18.2 Confirm a green run on a pull request
     - _Requirements: 20.1, 20.3_
@@ -279,4 +285,9 @@ Work is delivered in passes. **Pass 1 (task groups 1 to 6) is complete**: CI run
 
 - Tasks marked with `*` are optional property-based or smoke tests. The required unit, GraphQL, retrieval, agent, and API tests are not optional.
 - Each task references the requirements it satisfies; property tests also name the design property they check.
-- Database and Redis tests read `TEST_DATABASE_URL` and `TEST_REDIS_URL`; locally, start them with `docker compose up -d postgres redis` and use a separate test database, because the tests truncate application tables.
+- Database and Redis tests read `TEST_DATABASE_URL` and `TEST_REDIS_URL`; locally, start them with `docker compose up -d postgres redis` and use a separate test database, because the tests truncate application tables. `TEST_REDIS_URL` must point at database 0.
+- Pass 2 differs from `design.md` in these places:
+  - The Redis checkpointer helper lives in `app/agent/checkpoint.py`. The node wrapper is named `node_timer`, and `PitchService`, not the graph, logs `workflow.run.summary`.
+  - `PitchService` accepts `model_factory`, `clock`, and `persist`, so tests inject the scripted model and the Eval_Harness can skip writes. Helpers shared by the workflow, API, and GraphQL tests live in `tests/support.py`.
+  - Unhandled errors become the 500 `internal_error` response inside `RequestContextMiddleware`, because Starlette's last-resort handler runs outside user middleware and would drop the request ID.
+  - GraphQL: `MaskUnexpectedErrors.anonymise_error` logs the original error and `PitchSchema.process_errors` does nothing. The schema adds `Advisor.customers` (batched by a `customers_by_advisor_id` DataLoader, and needed to build a query deep enough for the depth-limit test), `Product.summary`, and `Policy.endDate` and `annualPremium` to the SDL in the design.
