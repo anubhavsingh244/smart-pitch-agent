@@ -73,7 +73,10 @@ def _present(value: str | None) -> bool:
 
 async def llm_request_config(
     api_key: Annotated[str | None, Header(alias="X-LLM-API-Key", description=API_KEY_DOC)] = None,
-    provider: Annotated[str | None, Header(alias="X-LLM-Provider", description=PROVIDER_DOC)] = None,
+    provider: Annotated[
+        str | None,
+        Header(alias="X-LLM-Provider", description=PROVIDER_DOC),
+    ] = None,
     model: Annotated[str | None, Header(alias="X-LLM-Model", description=MODEL_DOC)] = None,
     azure_endpoint: Annotated[
         str | None,

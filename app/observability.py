@@ -17,6 +17,7 @@ from typing import Any
 
 import structlog
 from starlette.datastructures import MutableHeaders
+from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 REDACTED = "[REDACTED]"
@@ -154,7 +155,12 @@ def current_request_id() -> str | None:
 
 
 class RequestContextMiddleware:
-    """Bind a request ID to every log event and echo it in the ``X-Request-ID`` header."""
+    """Bind a request ID to every log event and echo it in the ``X-Request-ID`` header.
+
+    Unhandled exceptions become a 500 JSON error here, while the request context is still
+    bound, so that response carries the request ID too. Starlette's own last-resort handler
+    runs outside this middleware and would lose it.
+    """
 
     def __init__(self, app: ASGIApp) -> None:
         self.app = app
@@ -170,16 +176,30 @@ class RequestContextMiddleware:
         reset_secrets()
         started = time.perf_counter()
         status_code = 500
+        response_started = False
 
         async def send_with_request_id(message: Message) -> None:
-            nonlocal status_code
+            nonlocal status_code, response_started
             if message["type"] == "http.response.start":
+                response_started = True
                 status_code = message["status"]
                 MutableHeaders(scope=message).append("X-Request-ID", request_id)
             await send(message)
 
         try:
             await self.app(scope, receive, send_with_request_id)
+        except Exception as exc:
+            if response_started:
+                raise
+            log.error("http.unhandled_error", error_type=type(exc).__name__, exc_info=exc)
+            body = {
+                "error": {
+                    "code": "internal_error",
+                    "message": "Internal server error.",
+                    "request_id": request_id,
+                },
+            }
+            await JSONResponse(body, status_code=500)(scope, receive, send_with_request_id)
         finally:
             log.info(
                 "http.request.completed",

@@ -62,7 +62,9 @@ async def generate(
     return service, result
 
 
-async def test_success_path_pauses_for_approval_without_a_record(seeded_engine: AsyncEngine) -> None:
+async def test_success_path_pauses_for_approval_without_a_record(
+    seeded_engine: AsyncEngine,
+) -> None:
     service, result = await generate(seeded_engine)
     assert result["status"] == "awaiting_approval"
     assert result["pitch_id"] is None

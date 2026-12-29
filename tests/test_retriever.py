@@ -50,7 +50,9 @@ async def insert_catalog(engine: AsyncEngine) -> dict[str, Any]:
                 "content": f"{code} clause at {degrees} degrees",
                 "embedding": vector_literal(angled(degrees)),
             }
-            ids["chunks"][f"{code}:{degrees}"] = (await conn.execute(INSERT_CHUNK, params)).scalar_one()
+            ids["chunks"][f"{code}:{degrees}"] = (
+                await conn.execute(INSERT_CHUNK, params)
+            ).scalar_one()
     return ids
 
 
@@ -66,7 +68,9 @@ async def test_only_eligible_products_are_searched(clean_engine: AsyncEngine) ->
 
 
 @pytest.mark.db
-async def test_closest_chunk_wins_when_both_products_are_eligible(clean_engine: AsyncEngine) -> None:
+async def test_closest_chunk_wins_when_both_products_are_eligible(
+    clean_engine: AsyncEngine,
+) -> None:
     ids = await insert_catalog(clean_engine)
     async with create_session_factory(clean_engine)() as session:
         chunks = await retrieve(session, QUERY, [ids["PRODUCT-B"], ids["PRODUCT-A"]], top_k=2)
@@ -127,8 +131,8 @@ def test_retrieval_query_has_no_name_or_contact_details() -> None:
         "financial_goals": ["protect family income", "save for children's education"],
     }
     query = build_retrieval_query(profile, ["term_life", "health"])
+    assert "term life" in query
     assert "Zeynep" not in query
     assert "example.test" not in query
     assert "protect family income" in query
     assert "age 41" in query
-    assert "term life" in query

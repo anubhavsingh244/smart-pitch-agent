@@ -60,7 +60,8 @@ jobs:
           --health-retries 20
     env:
       TEST_DATABASE_URL: postgresql+asyncpg://pitch:pitch_ci@localhost:5432/pitch_test
-      TEST_REDIS_URL: redis://localhost:6379/15
+      # RediSearch indexes, which the LangGraph checkpointer needs, exist only in database 0.
+      TEST_REDIS_URL: redis://localhost:6379/0
     steps:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v5
@@ -68,9 +69,16 @@ jobs:
           python-version: "3.12"
       - run: uv sync
       - name: pytest
+        env:
+          COLUMNS: "200"
         run: |
-          if ! uv run pytest --cov --cov-report=term-missing 2>&1 | tee pytest.log; then
-            tail -c 30000 pytest.log > pytest.tail
+          set -o pipefail
+          if ! uv run pytest --cov --cov-report=term-missing --tb=short 2>&1 | tee pytest.log; then
+            {
+              grep -E '^(FAILED|ERROR) ' pytest.log || true
+              awk '/^=+ (ERRORS|FAILURES) =+$/ {p = 1} /(warnings summary|tests coverage|coverage: platform|short test summary info)/ {p = 0} p' pytest.log
+            } > pytest.failures
+            head -c 31000 pytest.failures > pytest.tail
             bash .github/annotate.sh "pytest" pytest.tail
             exit 1
           fi

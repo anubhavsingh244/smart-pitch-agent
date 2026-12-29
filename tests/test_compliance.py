@@ -19,7 +19,9 @@ TERM_TEXT = (
     "TermShield Life Cover pays a lump sum if you die during the policy term. "
     "A healthy 30-year-old pays from $18 per month for $250,000 of cover."
 )
-HEALTH_TEXT = "Hospital fees are covered up to $50,000 per year. Annual payment earns a 5% discount."
+HEALTH_TEXT = (
+    "Hospital fees are covered up to $50,000 per year. Annual payment earns a 5% discount."
+)
 CHUNKS = [
     {"chunk_id": 1, "product_id": 10, "content": TERM_TEXT},
     {"chunk_id": 2, "product_id": 11, "content": HEALTH_TEXT},
@@ -112,7 +114,9 @@ def test_quotes_must_be_verbatim_and_long_enough(quote: str) -> None:
 
 
 def test_quotes_match_despite_curly_quotes_case_and_spacing() -> None:
-    chunks = [{"chunk_id": 1, "product_id": 10, "content": "It\u2019s paid  to your FAMILY in full."}]
+    chunks = [
+        {"chunk_id": 1, "product_id": 10, "content": "It\u2019s paid  to your FAMILY in full."}
+    ]
     draft = make_draft(citations=((1, "it's paid to your family in full"),))
     result = check_draft(draft, chunks=chunks, eligible=ELIGIBLE, ineligible=INELIGIBLE)
     assert result.passed

@@ -86,7 +86,9 @@ def test_azure_uses_endpoint_version_and_deployment(calls: list[dict[str, Any]])
     settings = Settings(azure_openai_default_api_version="2024-10-21")
     build_chat_model(config("azure", azure_endpoint="https://example.test"), settings)
     build_chat_model(
-        config("azure_openai", azure_endpoint="https://example.test", azure_api_version="2025-01-01"),
+        config(
+            "azure_openai", azure_endpoint="https://example.test", azure_api_version="2025-01-01"
+        ),
         settings,
     )
     assert calls[0]["azure_endpoint"] == "https://example.test"
