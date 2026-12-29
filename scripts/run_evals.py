@@ -315,7 +315,10 @@ def summary_rows(report: Mapping[str, Any]) -> list[tuple[str, str]]:
     accuracy = percent(metrics["eligibility_accuracy"])
     precision = percent(metrics["retrieval_precision"])
     rows = [
-        ("Eligibility accuracy", f"{accuracy} ({metrics['eligibility_matches']}/{metrics['cases']})"),
+        (
+            "Eligibility accuracy",
+            f"{accuracy} ({metrics['eligibility_matches']}/{metrics['cases']})",
+        ),
         ("Retrieval precision", f"{precision} over {metrics['retrieval_cases']} cases"),
         (
             "Retrieved chunks from ineligible products",
