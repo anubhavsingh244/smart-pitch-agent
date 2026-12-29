@@ -9,7 +9,8 @@ if [ ! -s "$file" ]; then
   exit 0
 fi
 workdir="$(mktemp -d)"
-split -b 3500 "$file" "$workdir/part_"
+# Parts of at most 3500 bytes that end at a line break, unless a single line is longer.
+split -C 3500 "$file" "$workdir/part_"
 index=0
 for part in "$workdir"/part_*; do
   index=$((index + 1))

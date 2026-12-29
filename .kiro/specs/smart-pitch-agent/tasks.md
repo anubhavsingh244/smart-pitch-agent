@@ -4,7 +4,7 @@
 
 The plan builds the system bottom-up: scaffolding and schema first, then the pure eligibility engine, synthetic data and seeding, retrieval, the LLM factory and observability, the LangGraph workflow, the REST and GraphQL APIs, the UI, containers, evals, CI, and documentation. Each task leaves the code runnable and tested. Requirement references point to `requirements.md`; property numbers point to the Correctness Properties in `design.md`.
 
-Work was delivered in three passes, and **all three are complete**: Pass 1 (task groups 1 to 6), Pass 2 (7 to 14), and Pass 3 (15 to 20). CI lints, runs the full test suite against PostgreSQL and Redis Stack, builds both images, starts the Compose stack from empty volumes, runs the stack smoke test and the offline evaluation, and fails on any error. Optional property tests that were not written are left unchecked below.
+Work was delivered in three passes, and **all three are complete**: Pass 1 (task groups 1 to 6), Pass 2 (7 to 14), and Pass 3 (15 to 20). CI lints, runs the full test suite against PostgreSQL and Redis Stack, builds both images, starts the Compose stack from empty volumes, runs the stack smoke test and the offline evaluation, and fails on any error. A polish pass after Pass 3 wrote the remaining optional property tests (7.3, 9.5, 10.4, and 10.9), so every task below is checked; the last note lists its other changes.
 
 ## Tasks
 
@@ -118,8 +118,9 @@ Work was delivered in three passes, and **all three are complete**: Pass 1 (task
     - Fixture chunks for two products, inserted with SQL, whose unit vectors sit at known angles to the query
     - Results never include chunks outside the eligible set; order follows cosine distance with chunk-ID tie-break; `top_k` respected; `score = 1 - distance`; empty set issues no SQL; query text excludes name and contact details
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.6, 19.4_
-  - [ ]* 7.3 Write property test for retrieval filtering
-    - **Property 6: Retrieval never leaks ineligible chunks** (not written; the example tests in 7.2 and the 50-case evaluation, which found 0 leaked chunks, cover the filter)
+  - [x]* 7.3 Write property test for retrieval filtering
+    - **Property 6: Retrieval never leaks ineligible chunks**
+    - `tests/test_db_properties.py` draws random eligible product subsets, `top_k` values, and query vectors over the seeded catalog; results come only from the eligible set, fill `top_k` whenever enough chunks exist, and are ordered by score
     - **Validates: Requirements 8.1, 8.2, 8.4, 8.5**
 
 - [x] 8. Checkpoint: make sure all tests pass
@@ -134,15 +135,15 @@ Work was delivered in three passes, and **all three are complete**: Pass 1 (task
     - Monkeypatch `init_chat_model` to capture kwargs: aliases, casing, unsupported providers, Azure kwargs, a new instance per call, the header key passed even when decoy provider env vars exist; error classification for 401, 403, 429, 500 and Google-style exceptions
     - _Requirements: 13.3, 13.4, 13.5, 13.6, 13.8_
   - [x] 9.3 Implement `app/observability.py`
-    - structlog JSON chain with stdlib integration; `RequestContextMiddleware`; request-scoped secret registry and `redact_secrets`; `PRICING_USD_PER_MTOK` and `estimate_cost`; `scripts/seed_db.py` uses the shared `configure_logging`
+    - structlog JSON chain with stdlib integration; `RequestContextMiddleware`; request-scoped secret registry and `redact_secrets`; `PRICING_USD_PER_MTOK` (USD list prices, including both default UI models since the polish pass) and `estimate_cost`; `scripts/seed_db.py` uses the shared `configure_logging`
     - _Requirements: 17.1, 17.2, 17.5, 17.7_
   - [x] 9.4 Write `tests/test_observability.py`
     - One JSON object per line with timestamp, level, event, request ID; request ID echoed or generated; redaction of keys, registered secrets inside exception text, and key formats; cost for known and unknown models
     - _Requirements: 17.1, 17.2, 17.5, 17.7_
-  - [ ]* 9.5 Write property tests for redaction and cost
+  - [x]* 9.5 Write property tests for redaction and cost
     - **Property 20: Redaction removes secrets**
     - **Property 21: Cost estimation is exact**
-    - Not written; the example tests in 9.4 cover redaction and cost
+    - `tests/test_properties.py`: registered secrets nested anywhere in an event, unregistered `sk-`, `gsk_`, and `AIza` keys inside free text, and values under sensitive keys in any letter case never survive redaction; every priced model's estimate equals exact rational arithmetic and splits into its input and output parts; unknown models cost 0 with `pricing_known` false; both default UI models are priced
     - **Validates: Requirements 17.5, 17.7**
 
 - [x] 10. Implement the compliance checker and the LangGraph workflow
@@ -155,13 +156,13 @@ Work was delivered in three passes, and **all three are complete**: Pass 1 (task
   - [x] 10.3 Write `tests/test_compliance.py`
     - A clean draft passes; one failing example per issue code; curly quotes and case differences still match; `$50k` equals `$50,000`; "guaranteed death benefit" is allowed while "guaranteed returns" is not; stable issue order; `check_edit` rejects an edit that adds a banned phrase, a new figure, or an ineligible product name; the generator's pattern list equals the compliance list
     - _Requirements: 7.3, 7.4, 11.1 to 11.9, 12.4, 12.5_
-  - [ ]* 10.4 Write property tests for the compliance checker
+  - [x]* 10.4 Write property tests for the compliance checker
     - **Property 9: Prohibited claims are always caught**
     - **Property 10: Verbatim quotes pass and fabricated quotes fail**
     - **Property 11: Ineligible products are always rejected**
     - **Property 12: Ungrounded figures are rejected**
     - **Property 13: Compliance checking is deterministic**
-    - Partly done: Hypothesis tests cover Property 9 and the verbatim half of Property 10; fabricated quotes and Properties 11 to 13 have example tests in 10.3 only
+    - Property 9 and the verbatim half of Property 10 are in `tests/test_compliance.py`. `tests/test_properties.py` adds fabricated quotes, an ineligible product's name or code in any letter case and position, an ineligible recommended product ID, random ungrounded amounts and percentages, and determinism over random drafts
     - **Validates: Requirements 7.3, 7.4, 11.1, 11.4, 11.7, 11.9, 12.4**
   - [x] 10.5 Implement `app/agent/prompts.py`
     - System prompt, user prompt (no contact details, date of birth, or ineligible product names and codes), and retry suffix with the previous issues
@@ -180,11 +181,11 @@ Work was delivered in three passes, and **all three are complete**: Pass 1 (task
     - `redis_checkpointer(redis_url)` in `app/agent/checkpoint.py` creates `AsyncRedisSaver` and awaits `asetup()`; the integration test pauses a run, builds a second graph on the same Redis, resumes it, and scans every Redis key and value for the API key
     - The test uses Redis database 0, because RediSearch indexes exist only there
     - _Requirements: 9.5, 9.7, 9.8, 13.7_
-  - [ ]* 10.9 Write property tests for workflow guarantees
+  - [x]* 10.9 Write property tests for workflow guarantees
     - **Property 14: Retries are bounded and every outcome is recorded**
     - **Property 15: Only eligible data reaches the model**
     - **Property 16: Credentials are never persisted or logged**
-    - Not written as randomized tests; 10.7, 10.8, and 12.4 check each guarantee with examples (bounded retries and recorded outcomes, eligible-only prompts, and the key absent from state, checkpoints, records, Redis, responses, and logs)
+    - `tests/test_db_properties.py` runs the workflow on the seeded database with the scripted model: random scripts of passing, prohibited, and malformed drafts (at most 3 attempts, then a pause on the first pass or one `rejected_compliance` record with 3 history entries); random customers (no ineligible product name or code, email, phone, date of birth, or last name in any prompt); random key formats (absent from state, every checkpoint, records, responses, and captured logs)
     - **Validates: Requirements 7.1, 7.2, 9.6, 10.4, 11.10 to 11.12, 12.8, 13.7, 17.7**
 
 - [x] 11. Checkpoint: make sure all tests pass
@@ -259,19 +260,19 @@ Work was delivered in three passes, and **all three are complete**: Pass 1 (task
 - [x] 17. Implement the evaluation harness
   - [x] 17.1 Implement `scripts/run_evals.py`
     - `--dataset`, `--out`, `--top-k`, `--limit`, `--delay`, `--provider`, `--model`, and the Azure flags; key from `LLM_API_KEY` or `getpass`, never an argument, and registered for redaction; the real workflow with `InMemorySaver` and `persist=False`, stopping before `generate_pitch` offline and at the approval interrupt with an LLM
-    - Eligibility accuracy, retrieval precision and leaked chunks, run latency (mean, p50, p95 by nearest rank), and with an LLM the compliance and first-attempt pass rates, generation latency, tokens, cost, and provider errors; LLM metrics marked skipped without credentials; Markdown and JSON reports with per-case results and every mismatch; exit 1 below 100% eligibility accuracy or when any ineligible chunk is retrieved
+    - Eligibility accuracy, retrieval precision and leaked chunks, goal-topic coverage of the top-k chunks (added in the polish pass; see the notes), run latency (mean, p50, p95 by nearest rank), and with an LLM the compliance and first-attempt pass rates, generation latency, tokens, cost, and provider errors; LLM metrics marked skipped without credentials; Markdown and JSON reports with per-case results, every mismatch, and every missed goal; exit 1 below 100% eligibility accuracy or when any ineligible chunk is retrieved
     - _Requirements: 18.1 to 18.9_
   - [x]* 17.2 Write unit tests for the eval metrics in `tests/test_evals.py`
-    - Nearest-rank percentiles, mismatch reporting, precision and leaked chunks, the exit code, no key argument, and database runs offline and with the scripted model that score all 50 cases and write no Pitch_Records
+    - Nearest-rank percentiles, mismatch reporting, precision and leaked chunks, goal-topic scoring (covered, missed, unaddressed, and unscored goals; product names and word fragments do not match; every rubric entry matches a brochure), the exit code, no key argument, and database runs offline and with the scripted model that score all 50 cases and write no Pitch_Records
     - _Requirements: 18.2, 18.3, 18.5, 18.6, 18.8, 18.9_
   - [x] 17.3 Run the offline eval against the seeded stack
-    - CI runs it inside the `api` container with the real FastEmbed model: 100% eligibility accuracy (50 of 50), 100% retrieval precision over 46 cases, 0 of 276 retrieved chunks from ineligible products, run latency 26.1 / 27.1 / 30.9 ms (mean, p50, p95); recorded in the README, uploaded as the `eval-report` artifact, and followed by a check that no record was written
+    - CI runs it inside the `api` container with the real FastEmbed model: 100% eligibility accuracy (50 of 50), 100% retrieval precision over 46 cases, 0 of 276 retrieved chunks from ineligible products, goal-topic coverage 75.0% (57 of 76 goals in 43 cases), run latency 27.2 / 28.7 / 33.3 ms (mean, p50, p95); recorded in the README, uploaded as the `eval-report` artifact, shown as notices on the run page, and followed by a check that no record was written
     - _Requirements: 18.1, 18.2, 18.3_
 
 - [x] 18. Add continuous integration
   - [x] 18.1 Finalize `.github/workflows/ci.yml`
     - Read-only permissions and no secrets; bash with `pipefail` for every step; `uv sync --locked`; actions on Node 24 (`actions/checkout@v5`, `astral-sh/setup-uv@v10.4.2`, `docker/setup-buildx-action@v4`, `docker/build-push-action@v7`, `actions/upload-artifact@v7`)
-    - Jobs: `lint` (ruff check and format), `test` (pytest with the `ui` group against PostgreSQL and Redis Stack services, the eligibility coverage gate, failure and warning annotations), and `docker` (data freshness check, both images built with GHA cache and loaded, compose stack smoke test, offline eval, report artifact, container logs on failure)
+    - Jobs: `lint` (ruff check and format), `test` (pytest with the `ui` group against PostgreSQL and Redis Stack services, the eligibility coverage gate, failure and warning annotations), and `docker` (data freshness check, both images built with GHA cache and loaded, compose stack smoke test, offline eval with its report shown as notices and uploaded as an artifact, container logs on failure)
     - `generate-data.yml`, the temporary `contents: write` workflow, is removed
     - _Requirements: 19.1, 20.1 to 20.5_
   - [x] 18.2 Confirm a green run on a pull request
@@ -306,6 +307,12 @@ Work was delivered in three passes, and **all three are complete**: Pass 1 (task
   - GraphQL: `MaskUnexpectedErrors.anonymise_error` logs the original error and `PitchSchema.process_errors` does nothing. The schema adds `Advisor.customers` (batched by a `customers_by_advisor_id` DataLoader, and needed to build a query deep enough for the depth-limit test), `Product.summary`, and `Policy.endDate` and `annualPremium` to the SDL in the design.
 - Pass 3 differs from `design.md` in these places:
   - The UI's HTTP client is a separate module, `ui/api_client.py`. Generate requests time out after 180 s (the design says 120 s) to leave room for up to three model calls; other calls time out after 30 s.
-  - The UI suggests `openai/gpt-oss-120b` for Groq and `gemini-3.8-flash` for Gemini, because Groq retired its free Llama 3.3 models in August 2026. The price table in `app/observability.py` still lists older model IDs, so these models report `pricing_known: false`.
+  - The UI suggests `openai/gpt-oss-120b` for Groq and `gemini-3.8-flash` for Gemini, because Groq retired its free Llama 3.3 models in August 2026. The polish pass added both to the price table, so their runs report `pricing_known: true`.
   - The eval harness also exits 1 when a retrieved chunk belongs to an ineligible product, which is stricter than Requirement 18.8. Offline, its latency metric is the run time up to retrieval.
   - The stack smoke test drafts pitches with the scripted model, so CI needs no key. `generate-data.yml` is gone; CI instead checks that `data/` matches the generator, and `uv sync --locked` fails if `uv.lock` is stale.
+- The polish pass after Pass 3 changed these things:
+  - `PRICING_USD_PER_MTOK` lists `openai/gpt-oss-120b` on Groq at $0.33 / $0.71 per million input / output tokens and `gemini-3.8-flash` at $1.50 / $7.50, Google's paid-tier price from 1 January 2027 ($0.75 / $3.75 until then; the free tier costs nothing). The table is static and has to be updated by hand.
+  - Optional tasks 7.3, 9.5, 10.4, and 10.9 are written, in `tests/test_properties.py` (pure properties) and `tests/test_db_properties.py` (PostgreSQL properties: async Hypothesis tests with 15 examples each).
+  - The eval harness reports goal-topic coverage, a relevance check that goes beyond Requirement 18, which asks only for retrieval precision. `GOAL_KEYWORDS` in `scripts/run_evals.py` maps each synthetic financial goal to topic and clause keywords; a goal counts as covered when a top-k chunk matches one, and goals that no eligible brochure mentions are left out. It is a heuristic, so it never affects the exit status. The first CI run measured 75.0% (57 of 76 goals).
+  - CI shows the regenerated Markdown report as notices on the run page, because `reports/` is git-ignored; the `eval-report` artifact still holds both reports.
+  - `docs/INTERVIEW_WALKTHROUGH.md` covers the main tradeoffs: pgvector versus Qdrant and Pinecone, deterministic rules before RAG, runtime context versus `config["configurable"]` for the API key, Redis database 0 for RediSearch, and Alembic rollback.

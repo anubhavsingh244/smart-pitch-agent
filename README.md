@@ -11,7 +11,7 @@ Compliant, cited product pitches for financial and insurance advisors, built on 
 - **Audit trail.** Every finished run writes one record: `approved` (with the `advisor_edited` flag and an edit diff), `rejected_compliance`, or `no_eligible_products`.
 - **Keys per request.** The provider, model, and API key arrive as HTTP headers on each generate request. The server stores no credentials, and the key never reaches workflow state, checkpoints, the database, or logs.
 
-Everything runs locally with Docker Compose at no cost apart from your LLM usage, which free tiers cover. See the [spec](.kiro/specs/smart-pitch-agent/) for requirements, design, and the task list.
+Everything runs locally with Docker Compose at no cost apart from your LLM usage, which free tiers cover. See the [spec](.kiro/specs/smart-pitch-agent/) for requirements, design, and the task list, and the [interview walkthrough](docs/INTERVIEW_WALKTHROUGH.md) for the main design tradeoffs.
 
 ## Architecture
 
@@ -214,13 +214,14 @@ Every error has the shape `{"error": {"code", "message", "request_id", "details"
 
 - **Eligibility accuracy:** the share of cases whose eligible products and per-product failed rules exactly match the expected values.
 - **Retrieval precision:** the mean share of retrieved chunks that belong to the case's expected eligible products, over cases with at least one, plus the count of retrieved chunks from ineligible products.
+- **Goal-topic coverage:** whether the retrieved chunks are about what the customer wants, not only about products they may buy. Each financial goal in the synthetic data has topic and clause keywords (`GOAL_KEYWORDS` in `scripts/run_evals.py`); "cover hospital costs", for example, matches words starting with "hospital", "surg", "intensive care", "day-care", or "treatment". A goal is covered when one of the top-k chunks contains one of its keywords. Goals that no eligible product's brochure mentions are left out, and each chunk's own product name is ignored, so "IncomeShield Disability Cover" in a disclosure does not count as disability content.
 - **Latency:** mean, p50, and p95 (nearest rank).
 - **With an LLM:** the compliance pass rate, the first-attempt pass rate, generation latency, tokens, and estimated cost.
 
-It writes `reports/eval_report.md` and `reports/eval_report.json`, and exits 1 if eligibility accuracy is below 100% or any chunk of an ineligible product was retrieved.
+It writes `reports/eval_report.md` and `reports/eval_report.json` with per-case results, every mismatch, and every missed goal, and exits 1 if eligibility accuracy is below 100% or any chunk of an ineligible product was retrieved. Goal-topic coverage is a heuristic, so it is reported but never fails a run. `reports/` is git-ignored: CI regenerates both reports on every push, uploads them as the `eval-report` artifact, and shows the Markdown report as notices on the run page.
 
 ```bash
-# Offline: eligibility, retrieval, and latency; no key needed
+# Offline: eligibility, retrieval, goal topics, and latency; no key needed
 docker compose exec api python -m scripts.run_evals
 docker compose cp api:/srv/reports/. reports/
 
@@ -239,10 +240,11 @@ Results from CI on a fresh stack, with the real FastEmbed model and `top_k` 6:
 | Eligibility accuracy | 100% (50 of 50 cases) |
 | Retrieval precision | 100% over the 46 cases with an eligible product |
 | Retrieved chunks from ineligible products | 0 of 276 |
-| Run latency without an LLM, mean / p50 / p95 | 26.1 / 27.1 / 30.9 ms |
+| Goal-topic coverage | 75.0% (57 of 76 goals, in 43 cases); every goal covered in 25 of the 43 cases |
+| Run latency without an LLM, mean / p50 / p95 | 27.2 / 28.7 / 33.3 ms |
 | Compliance pass rate, first-attempt pass rate, generation latency | not measured in CI, which has no LLM key; run the second command above |
 
-Retrieval precision here measures the eligibility filter: 100% means no retrieved clause came from a product the customer cannot be offered. Run latency covers loading the profile, running the rules, embedding the query, and the pgvector search on a GitHub-hosted runner.
+Retrieval precision here measures the eligibility filter: 100% means no retrieved clause came from a product the customer cannot be offered. Goal-topic coverage measures relevance inside that filter. The 46 cases with an eligible product list 92 goals; 16 of them appear in no eligible brochure and are left out. Of the other 76, the top 6 chunks miss 19, spread over six goals; "protect family income" accounts for 7 of them. The rubric is a keyword heuristic, not a human judgment. Run latency covers loading the profile, running the rules, embedding the query, and the pgvector search on a GitHub-hosted runner.
 
 ## Why pgvector
 
@@ -300,4 +302,4 @@ uv run python -m scripts.seed_db
 
 ## Security note
 
-The stack has no authentication. Every port binds to `127.0.0.1`; do not expose it on a network. Cost estimates come from a USD list-price table in `app/observability.py`; models missing from it report `pricing_known: false`.
+The stack has no authentication. Every port binds to `127.0.0.1`; do not expose it on a network. Cost estimates come from a static USD list-price table in `app/observability.py`. It covers the default models: `openai/gpt-oss-120b` on Groq at $0.33 / $0.71 per million input / output tokens, and `gemini-3.8-flash` at $1.50 / $7.50, Google's paid-tier price from 1 January 2027 (the free tier costs nothing). Models missing from the table report `pricing_known: false`.

@@ -101,5 +101,5 @@ Redis Stack: LangGraph checkpoints for paused threads
 
 - No authentication. The stack binds to loopback only.
 - CI never calls a live provider; a scripted model drafts pitches there.
-- The eval's goal-topic relevance is a keyword rubric, not human judgment.
+- Retrieval relevance has room to improve. Goal-topic coverage is 75%: for 19 of the 76 customer goals that an eligible brochure addresses, none of the top 6 chunks mentions the goal. One query embeds both of a customer's goals; retrieving per goal, or diversifying the top k (for example with MMR), is the next thing to try. The metric is a keyword rubric, not human judgment.
 - Prices are a static list-price table that has to be updated by hand.
