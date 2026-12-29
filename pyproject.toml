@@ -55,7 +55,7 @@ select = ["E", "F", "W", "I", "UP", "B"]
 ignore = ["E501", "B008"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["app", "scripts", "tests"]
+known-first-party = ["app", "scripts", "tests", "ui"]
 known-third-party = ["alembic"]
 
 [tool.pytest.ini_options]

@@ -67,13 +67,14 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.12"
-      - run: uv sync
+      - name: Install dependencies, including the ui group for the Streamlit tests
+        run: uv sync --group ui
       - name: pytest
         env:
           COLUMNS: "200"
         run: |
           set -o pipefail
-          if ! uv run pytest --cov --cov-report=term-missing --tb=short 2>&1 | tee pytest.log; then
+          if ! uv run --no-sync pytest --cov --cov-report=term-missing --tb=short 2>&1 | tee pytest.log; then
             {
               grep -E '^(FAILED|ERROR) ' pytest.log || true
               awk '/^=+ (ERRORS|FAILURES) =+$/ {p = 1} /(warnings summary|tests coverage|coverage: platform|short test summary info)/ {p = 0} p' pytest.log
@@ -88,7 +89,7 @@ jobs:
           echo "::notice title=pytest::$(grep -E '[0-9]+ (passed|failed)' pytest.log | tail -n 1)"
       - name: Require full coverage of the eligibility engine
         run: |
-          if ! uv run coverage report --include=app/eligibility.py --fail-under=100 > cov.txt; then
+          if ! uv run --no-sync coverage report --include=app/eligibility.py --fail-under=100 > cov.txt; then
             bash .github/annotate.sh "eligibility coverage" cov.txt
             exit 1
           fi
