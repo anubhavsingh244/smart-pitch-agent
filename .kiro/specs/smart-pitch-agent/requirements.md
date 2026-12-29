@@ -2,7 +2,7 @@
 
 ## Introduction
 
-The Smart Pitch Agent is a Dockerized advisory system that helps financial and insurance advisors produce compliant, personalized product pitches. It combines a deterministic Python eligibility engine with agentic retrieval-augmented generation (RAG) over synthetic product brochures stored in PostgreSQL with the `pgvector` extension. A LangGraph workflow drafts a pitch from eligible products only, checks the draft against compliance rules, and pauses for advisor approval before anything is saved.
+The Smart Pitch Agent is a Dockerized advisory system that helps financial and insurance advisors produce compliant, personalized product pitches. It combines a deterministic Python eligibility engine with agentic retrieval-augmented generation (RAG) over synthetic product brochures stored in PostgreSQL with the `pgvector` extension. A LangGraph workflow drafts a pitch from eligible products only, checks the draft against compliance rules, and pauses for advisor approval. Every finished run, whether approved, rejected by compliance, or stopped because no product is eligible, is recorded in Postgres as an audit trail.
 
 All data is synthetic. The whole stack runs locally through Docker Compose at no cost. The server holds no LLM credentials: the provider, model, and API key arrive with each generation request as HTTP headers, so advisors can use free-tier Groq or Gemini keys as well as OpenAI or Azure OpenAI through LangChain `init_chat_model`. Embeddings are computed locally on CPU with FastEmbed.
 
@@ -30,9 +30,10 @@ All data is synthetic. The whole stack runs locally through Docker Compose at no
 - **LLM_Headers**: The request headers `X-LLM-API-Key`, `X-LLM-Provider`, and `X-LLM-Model`.
 - **Pitch_Draft**: The structured model output containing a headline, body text, recommended product IDs, and Citations.
 - **Citation**: A reference from a Pitch_Draft to one retrieved Document_Chunk, made of the chunk ID and a verbatim quote from that chunk. The body refers to the n-th Citation with the inline marker `[n]`.
-- **Compliance_Checker**: The deterministic checks executed by the `compliance_check` node (`app/agent/compliance.py`).
+- **Compliance_Checker**: The deterministic checks in `app/agent/compliance.py`, run by the `compliance_check` node and again on advisor edits.
 - **Prohibited_Claim**: A phrase pattern from the prohibited-claims list, such as "guaranteed returns" or "risk-free".
-- **Pitch_Record**: A row in the `pitches` table that stores an approved pitch and its audit data.
+- **Pitch_Record**: A row in the `pitches` table that records the outcome of one finished Pitch_Workflow run.
+- **Record_Status**: The outcome stored on a Pitch_Record: `approved`, `rejected_compliance`, or `no_eligible_products`.
 - **Advisor_UI**: The Streamlit application in `ui/app.py`.
 - **Seeder**: The script `scripts/seed_db.py`.
 - **Data_Generator**: The script `scripts/generate_synthetic_data.py`.
@@ -71,8 +72,9 @@ All data is synthetic. The whole stack runs locally through Docker Compose at no
 4. THE initial migration SHALL create an HNSW index on `document_chunks.embedding` with the cosine distance operator class and a B-tree index on `document_chunks.product_id`.
 5. THE schema SHALL enforce foreign keys from `customers` to `advisors`, from `policies` to `customers` and `products`, from `pitches` to `customers` and `advisors`, and from `document_chunks` to `products`.
 6. THE schema SHALL enforce unique constraints on `advisors.advisor_code`, `customers.customer_ref`, `products.code`, `policies.policy_number`, `document_chunks.chunk_key`, and `pitches.thread_id`.
-7. THE API_Service, the Seeder, and the Eval_Harness SHALL access the database through SQLAlchemy 2.0 async sessions.
-8. WHEN `alembic downgrade base` is executed after `alembic upgrade head`, THE migration SHALL remove all application tables and indexes without error.
+7. THE schema SHALL restrict `pitches.status` to the Record_Status values and SHALL require a final text and an approval timestamp on every `approved` Pitch_Record.
+8. THE API_Service, the Seeder, and the Eval_Harness SHALL access the database through SQLAlchemy 2.0 async sessions.
+9. WHEN `alembic downgrade base` is executed after `alembic upgrade head`, THE migration SHALL remove all application tables and indexes without error.
 
 ### Requirement 3: Synthetic Data Generation
 
@@ -87,8 +89,8 @@ All data is synthetic. The whole stack runs locally through Docker Compose at no
 5. THE Data_Generator SHALL give each Brochure YAML front matter with `product_code`, `product_name`, and `version`, and `##` sections titled Overview, Key Benefits, Eligibility, Premiums and Charges, Exclusions, Claims Process, and Important Disclosures.
 6. THE Data_Generator SHALL NOT write any Prohibited_Claim into a Brochure.
 7. THE Data_Generator SHALL write exactly 50 Eval_Dataset cases, each with a case ID, a customer reference that exists in the seed data, an As_Of_Date, the expected eligible product codes, the expected failed rule codes for every ineligible product, and descriptive tags.
-8. THE Data_Generator SHALL compute expected eligibility with its own reference oracle that does not import `app.eligibility`, so that the Eval_Dataset is not derived from the code it evaluates.
-9. THE Eval_Dataset SHALL include boundary cases for every eligibility rule: ages one year below, at, and one year above each age limit; a birthday falling on the As_Of_Date; a 29 February birthday; income exactly at and one cent below each threshold; active versus lapsed conflicting policies; holding the same product; every combination of customer and product Risk_Tier; and at least one customer with no eligible products.
+8. THE Data_Generator SHALL compute expected eligibility with its own reference oracle that does not import the `app` package, so that the Eval_Dataset is not derived from the code it evaluates.
+9. THE Eval_Dataset SHALL include boundary cases for every eligibility rule: ages one year below, at, and one year above each distinct age limit in the catalog; a birthday falling on the As_Of_Date; a 29 February birthday evaluated on 28 February and 1 March of a non-leap year; income exactly at and one cent below each distinct income threshold; active versus lapsed conflicting policies; holding the same product; customers of every Risk_Tier evaluated against products of every Risk_Tier; and at least one customer with no eligible products.
 
 ### Requirement 4: Idempotent Seeding and Brochure Ingestion
 
@@ -100,7 +102,7 @@ All data is synthetic. The whole stack runs locally through Docker Compose at no
 2. WHEN the Seeder runs again with unchanged input files, THE Seeder SHALL leave the row count and content of every table unchanged.
 3. THE Seeder SHALL upsert records by natural keys (advisor code, customer reference, product code, policy number, chunk key) and SHALL NOT depend on database-generated IDs.
 4. THE Seeder SHALL split each Brochure into Document_Chunks at `##` section boundaries and SHALL split sections longer than the configured maximum chunk size (default 1,000 characters) into overlapping windows (default overlap 150 characters), breaking at sentence boundaries where possible.
-5. THE Seeder SHALL store with each Document_Chunk its product ID, section title, chunk index, chunk key, source file name, SHA-256 content hash, and embedding.
+5. THE Seeder SHALL store with each Document_Chunk its product ID, section title, chunk index, chunk key, source file name, content hash (SHA-256 of the embedding model name and the embedded text), and embedding.
 6. WHEN a Document_Chunk's content hash is unchanged, THE Seeder SHALL keep the stored embedding without recomputing it.
 7. WHEN a stored chunk key is no longer produced by the Brochures, THE Seeder SHALL delete that Document_Chunk.
 8. THE Seeder SHALL perform all database writes of one run in a single transaction, so that a failed run leaves the database unchanged.
@@ -137,7 +139,7 @@ All data is synthetic. The whole stack runs locally through Docker Compose at no
 8. THE Eligibility_Engine SHALL mark a product ineligible with rule code `RISK_TIER_MISMATCH` when the product's Risk_Tier is higher than the customer's Risk_Tier.
 9. THE Eligibility_Engine SHALL evaluate every rule for every product and SHALL return, for each ineligible product, all failed rule codes with a human-readable explanation for each.
 10. THE Eligibility_Engine SHALL return eligible and ineligible products sorted by product code, so that identical inputs produce identical output regardless of input order.
-11. IF the customer's date of birth is after the As_Of_Date or the annual income is negative, THEN THE Eligibility_Engine SHALL raise an `EligibilityInputError` instead of returning a result.
+11. IF the customer's date of birth is after the As_Of_Date, the annual income is negative, or the annual income is not an exact decimal, THEN THE Eligibility_Engine SHALL raise an `EligibilityInputError` instead of returning a result.
 12. THE Smart_Pitch_Agent SHALL implement eligibility logic only in `app/eligibility.py`; the Pitch_Workflow, the GraphQL_API, and the Eval_Harness SHALL consume its result and SHALL NOT re-implement any rule.
 
 ### Requirement 7: LLM Excluded from Eligibility Decisions
@@ -150,7 +152,7 @@ All data is synthetic. The whole stack runs locally through Docker Compose at no
 2. THE Pitch_Workflow SHALL NOT include the names, codes, or Document_Chunks of ineligible products in any prompt.
 3. IF a Pitch_Draft recommends a product ID outside the Eligible_Product_Set, THEN THE Compliance_Checker SHALL fail the draft with issue code `INELIGIBLE_PRODUCT`.
 4. IF a Pitch_Draft's headline or body mentions the name or code of a product outside the Eligible_Product_Set, THEN THE Compliance_Checker SHALL fail the draft with issue code `INELIGIBLE_PRODUCT`.
-5. WHEN the Eligible_Product_Set is empty, THE Pitch_Workflow SHALL end with status `no_eligible_products` without calling the Retriever or the chat model.
+5. WHEN the Eligible_Product_Set is empty, THE Pitch_Workflow SHALL write a Pitch_Record with Record_Status `no_eligible_products` that stores the ineligibility reasons, and SHALL end without calling the Retriever or the chat model.
 
 ### Requirement 8: Eligibility-Filtered Clause Retrieval
 
@@ -171,14 +173,14 @@ All data is synthetic. The whole stack runs locally through Docker Compose at no
 
 #### Acceptance Criteria
 
-1. THE Pitch_Workflow SHALL consist of the nodes `analyze_profile`, `check_eligibility`, `retrieve_clauses`, `generate_pitch`, `compliance_check`, and `human_approval`, executed in that order on the success path.
+1. THE Pitch_Workflow SHALL execute the nodes `analyze_profile`, `check_eligibility`, `retrieve_clauses`, `generate_pitch`, `compliance_check`, and `human_approval` in that order on the success path, and SHALL route the `no_eligible_products` and `rejected_compliance` outcomes to a `record_outcome` node that writes their Pitch_Record.
 2. WHEN `analyze_profile` runs, THE Pitch_Workflow SHALL load the customer profile and all of the customer's policies from PostgreSQL into the workflow state.
 3. WHEN `check_eligibility` runs, THE Pitch_Workflow SHALL call the Eligibility_Engine and store the Eligible_Product_Set and the ineligibility reasons in the workflow state.
 4. WHEN `retrieve_clauses` runs, THE Pitch_Workflow SHALL call the Retriever with the Eligible_Product_Set from the workflow state and store the returned Document_Chunks in the workflow state.
 5. THE Pitch_Workflow SHALL save its state after every node through the Checkpointer in Redis, keyed by Thread_ID.
 6. THE Pitch_Workflow SHALL store only JSON-serializable values in its state and SHALL receive the chat model through the LangGraph runtime context, never through the state or `config["configurable"]`.
 7. WHEN the API_Service restarts while a Thread_ID is paused at `human_approval`, THE Pitch_Workflow SHALL resume that Thread_ID from its Redis checkpoint.
-8. THE `redis` service SHALL provide the RedisJSON and Redis Query Engine capabilities that the LangGraph Redis checkpointer requires.
+8. THE `redis` service SHALL use the `redis/redis-stack` image, which bundles the RedisJSON and RediSearch modules that the LangGraph Redis checkpointer requires.
 
 ### Requirement 10: Grounded Pitch Generation
 
@@ -212,23 +214,25 @@ All data is synthetic. The whole stack runs locally through Docker Compose at no
 9. THE Compliance_Checker SHALL run every check on every draft and SHALL return all issues in a deterministic order, so that the same inputs always produce the same result.
 10. WHEN the Compliance_Checker passes a draft, THE Pitch_Workflow SHALL route to `human_approval`.
 11. WHEN the Compliance_Checker fails a draft and fewer than 2 retries have been used, THE Pitch_Workflow SHALL increment the retry count and route back to `generate_pitch`.
-12. WHEN the Compliance_Checker fails a draft after 2 retries (3 attempts in total), THE Pitch_Workflow SHALL end with status `compliance_failed` without reaching `human_approval` and SHALL return the issues of every attempt.
+12. WHEN the Compliance_Checker fails a draft after 2 retries (3 attempts in total), THE Pitch_Workflow SHALL write a Pitch_Record with Record_Status `rejected_compliance` that stores the last draft and the issues of every attempt, SHALL end without reaching `human_approval`, and SHALL return the issues of every attempt.
 13. THE Compliance_Checker SHALL define the Prohibited_Claim patterns in one module, including at least "guaranteed returns", "guaranteed profit", "risk-free", "no risk", "cannot lose", "assured returns", "double your money", and "100% safe".
 
-### Requirement 12: Human-in-the-Loop Approval and Persistence
+### Requirement 12: Human-in-the-Loop Approval and Audit Trail
 
-**User Story:** As an advisor, I want to review, edit, and approve each draft before it is saved, so that I stay accountable for what is presented to customers.
+**User Story:** As an advisor, I want to review, edit, and approve each draft before it is saved, so that I stay accountable for what is presented to customers; as a compliance officer, I want every finished run recorded, so that I have a full audit trail.
 
 #### Acceptance Criteria
 
 1. WHEN a draft passes the Compliance_Checker, THE Pitch_Workflow SHALL pause at `human_approval` with LangGraph `interrupt`, exposing the draft, the Citations with their source Document_Chunks, the compliance attempt count, and the run metrics in the interrupt payload.
 2. WHILE a Thread_ID is paused at `human_approval`, THE Smart_Pitch_Agent SHALL NOT write a Pitch_Record for it.
-3. WHEN the advisor approves without edits, THE Pitch_Workflow SHALL resume and write a Pitch_Record with status `approved` and final text equal to the draft body.
-4. WHEN the advisor approves with edited text that differs from the draft body after trimming whitespace, THE Pitch_Workflow SHALL resume and write a Pitch_Record with status `edited` that stores the original draft, the edited final text, and a unified diff of the advisor's edits.
-5. THE Pitch_Record SHALL include the Thread_ID, customer ID, advisor ID, recommended product IDs, Citations with source chunk IDs and quotes, compliance attempt count, generation latency in milliseconds, input and output token counts, estimated cost in USD, LLM provider and model name, and creation and approval timestamps.
-6. THE Pitch_Record SHALL NOT contain the LLM API key.
-7. THE Pitch_Workflow SHALL measure generation latency from the start of the run until the draft is ready for approval, excluding the time spent waiting for the advisor.
-8. IF approval is submitted more than once for the same Thread_ID, THEN THE Smart_Pitch_Agent SHALL keep exactly one Pitch_Record for that Thread_ID.
+3. WHEN the advisor approves without edits, THE Pitch_Workflow SHALL resume and write a Pitch_Record with Record_Status `approved`, `advisor_edited` set to false, and final text equal to the draft body.
+4. WHEN the advisor approves with edited text that differs from the draft body after trimming whitespace, THE Smart_Pitch_Agent SHALL run the Compliance_Checker on the edited text, together with the draft's headline, Citations, recommended products, and the retrieved Document_Chunks, before resuming the Pitch_Workflow.
+5. IF the edited text fails any compliance check, THEN THE Smart_Pitch_Agent SHALL reject the approval with HTTP 422 and code `edited_pitch_noncompliant` listing every issue, SHALL keep the Thread_ID paused at `human_approval`, and SHALL NOT write a Pitch_Record.
+6. WHEN the edited text passes the Compliance_Checker, THE Pitch_Workflow SHALL resume and write a Pitch_Record with Record_Status `approved`, `advisor_edited` set to true, the original draft, the edited final text, and a unified diff of the advisor's edits.
+7. THE Pitch_Record SHALL include the Thread_ID, customer ID, advisor ID, Record_Status, As_Of_Date, eligibility result, recommended product IDs, Citations with source chunk IDs and quotes, compliance attempt count and history, generation latency in milliseconds, input and output token counts, estimated cost in USD, LLM provider and model name, and the creation, draft, and approval timestamps; fields that do not apply to the outcome SHALL be empty or null.
+8. THE Pitch_Record SHALL NOT contain the LLM API key.
+9. THE Pitch_Workflow SHALL measure generation latency from the start of the run until the draft is ready for approval or the run is rejected, excluding the time spent waiting for the advisor.
+10. THE Smart_Pitch_Agent SHALL keep exactly one Pitch_Record per Thread_ID, including when approval is submitted more than once.
 
 ### Requirement 13: Runtime LLM Configuration and Secret Handling
 
@@ -252,16 +256,16 @@ All data is synthetic. The whole stack runs locally through Docker Compose at no
 
 #### Acceptance Criteria
 
-1. WHEN a valid `POST /pitches/generate` request with a `customer_id` is received, THE REST_API SHALL create a new Thread_ID, run the Pitch_Workflow until it pauses or ends, and respond with HTTP 200 containing the Thread_ID, the status (`awaiting_approval`, `compliance_failed`, or `no_eligible_products`), the eligible products, the ineligible products with reasons, the draft and Citations when present, the retrieved sources, the compliance attempts and issues, and the metrics (latency, tokens, estimated cost).
+1. WHEN a valid `POST /pitches/generate` request with a `customer_id` is received, THE REST_API SHALL create a new Thread_ID, run the Pitch_Workflow until it pauses or ends, and respond with HTTP 200 containing the Thread_ID, the status (`awaiting_approval`, `rejected_compliance`, or `no_eligible_products`), the Pitch_Record ID when the run ended, the eligible products, the ineligible products with reasons, the draft and Citations when present, the retrieved sources, the compliance attempts and issues, and the metrics (latency, tokens, estimated cost).
 2. IF the `customer_id` does not exist, THEN THE REST_API SHALL respond with HTTP 404 without starting the Pitch_Workflow.
-3. WHEN a `POST /pitches/{thread_id}/approve` request is received for a Thread_ID paused at `human_approval`, THE REST_API SHALL resume the Pitch_Workflow with the optional `edited_pitch` text and respond with HTTP 200 containing the Pitch_Record ID, status, final text, and sources.
+3. WHEN a `POST /pitches/{thread_id}/approve` request is received for a Thread_ID paused at `human_approval`, THE REST_API SHALL apply Requirement 12, resume the Pitch_Workflow with the optional `edited_pitch` text, and respond with HTTP 200 containing the Pitch_Record ID, Record_Status, `advisor_edited` flag, final text, and sources.
 4. THE REST_API SHALL NOT require LLM_Headers on `POST /pitches/{thread_id}/approve`, because no chat model call occurs after approval.
 5. IF the Thread_ID has no checkpoint, THEN THE REST_API SHALL respond with HTTP 404; IF the Thread_ID exists but is not paused at `human_approval`, THEN THE REST_API SHALL respond with HTTP 409.
-6. IF `edited_pitch` is provided but is empty after trimming or longer than 10,000 characters, THEN THE REST_API SHALL respond with HTTP 422.
+6. IF `edited_pitch` is provided but is empty after trimming or longer than 10,000 characters, THEN THE REST_API SHALL respond with HTTP 422 and code `validation_error`; IF it fails the compliance re-check, THEN with HTTP 422 and code `edited_pitch_noncompliant` and the list of issues.
 7. WHEN `GET /health` is called, THE REST_API SHALL check PostgreSQL connectivity, the `vector` extension, Redis connectivity, and Embedder readiness, and SHALL respond with HTTP 200 when all checks pass or HTTP 503 listing the failed checks.
 8. IF the LLM provider rejects the credentials, THEN THE REST_API SHALL respond with HTTP 502 and code `llm_auth_failed`; IF the provider rate-limits the request, THEN with HTTP 429 and code `llm_rate_limited`; IF another provider error occurs, THEN with HTTP 502 and code `llm_provider_error`.
 9. IF PostgreSQL or Redis is unavailable while handling a request, THEN THE REST_API SHALL respond with HTTP 503 and code `dependency_unavailable`.
-10. THE REST_API SHALL return every error as JSON in the shape `{"error": {"code": "...", "message": "...", "request_id": "..."}}`, and validation errors SHALL NOT echo submitted input values.
+10. THE REST_API SHALL return every error as JSON in the shape `{"error": {"code": "...", "message": "...", "request_id": "..."}}`, with an optional `details` list, and validation errors SHALL NOT echo submitted input values.
 11. THE REST_API SHALL document the LLM_Headers, request bodies, and response schemas in its OpenAPI schema.
 
 ### Requirement 15: GraphQL API
@@ -273,9 +277,9 @@ All data is synthetic. The whole stack runs locally through Docker Compose at no
 1. THE GraphQL_API SHALL be served at `/graphql` with the GraphiQL playground enabled.
 2. WHEN the query `customer(id)` is executed for an existing customer, THE GraphQL_API SHALL return the customer's profile, assigned advisor, and policies with their products.
 3. WHEN the query `recommendedProducts(customerId)` is executed, THE GraphQL_API SHALL return the eligible products and the ineligible products with failed rule codes and explanations, as computed by the Eligibility_Engine for the configured As_Of_Date.
-4. WHEN the query `pitchHistory(customerId, limit)` is executed, THE GraphQL_API SHALL return the customer's Pitch_Records ordered by approval time, newest first, with `limit` defaulting to 20 and capped at 100.
+4. WHEN the query `pitchHistory(customerId, limit)` is executed, THE GraphQL_API SHALL return the customer's Pitch_Records of every Record_Status ordered by creation time, newest first, with `limit` defaulting to 20 and capped at 100.
 5. THE GraphQL_API SHALL provide a `customers(limit, offset)` query that lists customers for the Advisor_UI selector.
-6. THE GraphQL_API SHALL provide an `approvePitch(threadId, editedPitch)` mutation that uses the same approval service as `POST /pitches/{thread_id}/approve`.
+6. THE GraphQL_API SHALL provide an `approvePitch(threadId, editedPitch)` mutation that uses the same approval service as `POST /pitches/{thread_id}/approve`, and SHALL report a non-compliant edit as a GraphQL error with `extensions.code` equal to `BAD_USER_INPUT` and the issues in `extensions.issues`.
 7. IF a requested customer or thread does not exist, THEN THE GraphQL_API SHALL return `null` for that field and a GraphQL error with `extensions.code` equal to `NOT_FOUND`.
 8. IF an argument is invalid, such as a non-numeric ID or a `limit` outside the allowed range, THEN THE GraphQL_API SHALL return a GraphQL error with `extensions.code` equal to `BAD_USER_INPUT`.
 9. IF an unexpected exception occurs in a resolver, THEN THE GraphQL_API SHALL return a GraphQL error with message "Internal server error" and `extensions.code` equal to `INTERNAL_SERVER_ERROR` without exception details, and SHALL log the exception with the request ID.
@@ -292,9 +296,9 @@ All data is synthetic. The whole stack runs locally through Docker Compose at no
 2. WHEN a customer is selected, THE Advisor_UI SHALL display the customer's profile, existing policies, eligible products, and ineligible products with reasons, using the GraphQL_API.
 3. THE Advisor_UI SHALL collect the LLM provider, model name, and API key (in a masked input), plus the Azure endpoint when the provider is `azure_openai`, and SHALL keep these values only in the Streamlit session state without writing them to disk or logs.
 4. WHEN the advisor triggers generation, THE Advisor_UI SHALL call `POST /pitches/generate` with the LLM_Headers and display the draft, each Citation with its source chunk (product, section, similarity score, and full text), the compliance attempts and issues, and the metrics.
-5. WHEN the advisor approves, THE Advisor_UI SHALL send the draft text, edited or unchanged, to `POST /pitches/{thread_id}/approve` and display the saved Pitch_Record ID and status.
-6. WHILE the workflow status is `compliance_failed` or `no_eligible_products`, THE Advisor_UI SHALL disable approval and display the reasons.
-7. THE Advisor_UI SHALL display the selected customer's pitch history from the GraphQL_API `pitchHistory` query.
+5. WHEN the advisor approves, THE Advisor_UI SHALL send the draft text, edited or unchanged, to `POST /pitches/{thread_id}/approve` and display the saved Pitch_Record ID and Record_Status; IF the API rejects the edit as non-compliant, THEN THE Advisor_UI SHALL list the issues and keep the edited text for correction.
+6. WHILE the workflow status is `rejected_compliance` or `no_eligible_products`, THE Advisor_UI SHALL disable approval and display the reasons.
+7. THE Advisor_UI SHALL display the selected customer's pitch history, including rejected and no-eligible-product runs, from the GraphQL_API `pitchHistory` query.
 8. IF an API call fails, THEN THE Advisor_UI SHALL display the error code and message from the response.
 
 ### Requirement 17: Observability
@@ -325,6 +329,7 @@ All data is synthetic. The whole stack runs locally through Docker Compose at no
 6. WHERE no LLM credentials are supplied, THE Eval_Harness SHALL compute the eligibility and retrieval metrics only and SHALL mark the LLM metrics as skipped.
 7. THE Eval_Harness SHALL write a Markdown report and a JSON report to `reports/`, including per-case results and every mismatch.
 8. IF eligibility accuracy is below 100%, THEN THE Eval_Harness SHALL exit with a non-zero status.
+9. THE Eval_Harness SHALL NOT write Pitch_Records, so that evaluation runs stay out of the audit trail.
 
 ### Requirement 19: Automated Test Suite
 
@@ -336,7 +341,7 @@ All data is synthetic. The whole stack runs locally through Docker Compose at no
 2. THE file `tests/test_eligibility.py` SHALL cover every rule and boundary listed in Requirement 3.9, including multiple simultaneous rule failures, and SHALL achieve 100% line and branch coverage of `app/eligibility.py`.
 3. THE file `tests/test_graphql.py` SHALL test the success path of every query and mutation and the `NOT_FOUND`, `BAD_USER_INPUT`, and `INTERNAL_SERVER_ERROR` responses.
 4. THE file `tests/test_retriever.py` SHALL verify against a pgvector database that results never include chunks outside the Eligible_Product_Set, that ordering follows cosine distance, that `top_k` is respected, and that an empty Eligible_Product_Set returns no results without a query.
-5. THE file `tests/test_agent_graph.py` SHALL use a scripted fake chat model to test the success path to the interrupt, a compliance failure followed by a successful retry, failure after 2 retries, the no-eligible-products path, resuming with and without edits, Pitch_Record persistence, and the absence of the API key from state and checkpoints.
+5. THE file `tests/test_agent_graph.py` SHALL use a scripted fake chat model to test the success path to the interrupt, a compliance failure followed by a successful retry, rejection after 2 retries with its Pitch_Record, the no-eligible-products path with its Pitch_Record, resuming with and without edits, rejection of a non-compliant edit, and the absence of the API key from state and checkpoints.
 6. THE test suite SHALL verify that missing LLM_Headers produce HTTP 400 and that the API key never appears in captured log output.
 7. THE tests that need PostgreSQL or Redis SHALL read connection URLs from `TEST_DATABASE_URL` and `TEST_REDIS_URL` and SHALL be skipped with an explicit reason when those variables are unset.
 
@@ -348,7 +353,7 @@ All data is synthetic. The whole stack runs locally through Docker Compose at no
 
 1. WHEN code is pushed to `main` or a pull request is opened or updated, THE CI_Pipeline SHALL run.
 2. THE CI_Pipeline SHALL run `ruff check` and `ruff format --check` and SHALL fail on any finding.
-3. THE CI_Pipeline SHALL run the full `pytest` suite with PostgreSQL (`pgvector`) and Redis service containers, setting `TEST_DATABASE_URL` and `TEST_REDIS_URL`, and SHALL fail if any test fails or if coverage of `app/eligibility.py` is below 100%.
+3. THE CI_Pipeline SHALL run the full `pytest` suite with PostgreSQL (`pgvector`) and Redis Stack service containers, setting `TEST_DATABASE_URL` and `TEST_REDIS_URL`, and SHALL fail if any test fails or if coverage of `app/eligibility.py` is below 100%.
 4. THE CI_Pipeline SHALL build the `api` and `ui` Docker images without pushing them.
 5. THE CI_Pipeline SHALL run with read-only repository permissions and SHALL NOT require any secrets.
 
