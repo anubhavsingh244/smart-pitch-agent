@@ -23,7 +23,10 @@ CASE = {
 
 
 def decision(code: str, *failures: str) -> dict[str, Any]:
-    return {"code": code, "failures": [{"code": failure, "message": failure} for failure in failures]}
+    return {
+        "code": code,
+        "failures": [{"code": failure, "message": failure} for failure in failures],
+    }
 
 
 def chunk(code: str) -> dict[str, Any]:
@@ -67,7 +70,12 @@ def test_each_difference_is_reported() -> None:
 
 
 def test_retrieval_precision_and_leaked_chunks() -> None:
-    chunks = [chunk("HEALTH-BASIC"), chunk("TERM-SHIELD"), chunk("WEALTH-PLUS"), chunk("TERM-SHIELD")]
+    chunks = [
+        chunk("HEALTH-BASIC"),
+        chunk("TERM-SHIELD"),
+        chunk("WEALTH-PLUS"),
+        chunk("TERM-SHIELD"),
+    ]
     result = run_evals.retrieval_result(CASE, chunks)
     assert (result["precision"], result["leaked"], result["retrieved"]) == (0.75, 1, 4)
     assert run_evals.retrieval_result(CASE, [])["precision"] == 0.0
