@@ -21,7 +21,7 @@ TEST_API_KEY = "sk-test-0123456789abcdefghij"
 AS_OF = date(2025, 1, 1)
 
 
-def test_settings() -> Settings:
+def make_settings() -> Settings:
     return Settings(eligibility_as_of=AS_OF)
 
 
@@ -47,7 +47,7 @@ def build_service(
         graph=build_graph(checkpointer if checkpointer is not None else InMemorySaver()),
         session_factory=create_session_factory(engine),
         embedder=embedder or FakeEmbedder(),
-        settings=test_settings(),
+        settings=make_settings(),
         model_factory=lambda config, settings: chat_model,
         clock=clock,
     )

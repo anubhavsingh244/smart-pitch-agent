@@ -18,6 +18,8 @@ MAX_TOP_K = 20
 
 # pgvector 0.8+: keep scanning the HNSW index until LIMIT rows pass the WHERE filter.
 ITERATIVE_SCAN_SQL = "SET LOCAL hnsw.iterative_scan = strict_order"
+# The inner query keeps the ORDER BY distance LIMIT k shape that the HNSW index can serve;
+# the outer query adds the chunk-ID tie-break.
 RETRIEVE_SQL = """
 SELECT t.id, t.chunk_key, t.product_id, p.code AS product_code, p.name AS product_name,
        t.section, t.content, 1 - t.distance AS score
@@ -26,7 +28,7 @@ FROM (
            c.embedding <=> CAST(CAST(:query_vector AS text) AS vector) AS distance
     FROM document_chunks AS c
     WHERE c.product_id = ANY(:product_ids)
-    ORDER BY distance, c.id
+    ORDER BY distance
     LIMIT :top_k
 ) AS t
 JOIN products AS p ON p.id = t.product_id
