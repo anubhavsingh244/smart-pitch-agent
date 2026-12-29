@@ -34,7 +34,11 @@ DB_SETTINGS = settings(
     deadline=None,
     suppress_health_check=[HealthCheck.function_scoped_fixture, HealthCheck.too_slow],
 )
-OUTCOMES = {"pass": figure_free_draft, "prohibited": prohibited_draft, "malformed": malformed_output}
+OUTCOMES = {
+    "pass": figure_free_draft,
+    "prohibited": prohibited_draft,
+    "malformed": malformed_output,
+}
 KEY_ALPHABET = string.ascii_letters + string.digits
 ELIGIBLE_CUSTOMER = "CUST-0037"
 CHUNK_COUNTS = text(
@@ -81,7 +85,9 @@ async def test_property_retries_are_bounded_and_every_outcome_is_recorded(
     await clear_pitches(seeded_engine)
     model = ScriptedChatModel(*(OUTCOMES[name] for name in script))
     service = build_service(seeded_engine, model)
-    result = await service.generate(await customer_id(seeded_engine, ELIGIBLE_CUSTOMER), llm_config())
+    result = await service.generate(
+        await customer_id(seeded_engine, ELIGIBLE_CUSTOMER), llm_config()
+    )
     # The scripted model repeats its last outcome, and the workflow allows 3 attempts.
     attempts = [*script, *[script[-1]] * 3][:3]
     rows = await pitch_rows(seeded_engine)

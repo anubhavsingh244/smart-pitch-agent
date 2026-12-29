@@ -8,6 +8,7 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from app.database import create_session_factory
+from app.rag.chunker import parse_front_matter, split_sections
 from scripts import run_evals
 from tests.fakes import FakeEmbedder, ScriptedChatModel, figure_free_draft
 from tests.support import make_settings, pitch_rows
@@ -20,6 +21,8 @@ CASE = {
     "expected_eligible": ["HEALTH-BASIC", "TERM-SHIELD"],
     "expected_ineligible": {"WEALTH-PLUS": ["INCOME_BELOW_MIN", "RISK_TIER_MISMATCH"]},
 }
+HOSPITAL = "Hospital room, nursing, and surgeon fees up to the annual limit of $50,000."
+INVESTING = "Part of each premium is invested in a balanced fund."
 
 
 def decision(code: str, *failures: str) -> dict[str, Any]:
@@ -35,6 +38,10 @@ def chunk(code: str) -> dict[str, Any]:
 
 def load_cases(data_dir: Path) -> list[dict[str, Any]]:
     return json.loads((data_dir / "eval_dataset.json").read_text(encoding="utf-8"))["cases"]
+
+
+def statuses(topics: dict[str, Any]) -> list[str]:
+    return [entry["status"] for entry in topics["goals"]]
 
 
 def test_nearest_rank_percentiles() -> None:
@@ -83,6 +90,49 @@ def test_retrieval_precision_and_leaked_chunks() -> None:
     assert run_evals.retrieval_result(no_eligible, [])["precision"] is None
 
 
+def test_goal_topics_score_only_goals_an_eligible_brochure_addresses() -> None:
+    goals = [
+        "cover hospital costs",
+        "start long-term investing",
+        "save for children's education",
+    ]
+    result = run_evals.topic_result(goals, [HOSPITAL], [HOSPITAL, INVESTING])
+    assert statuses(result) == ["covered", "missed", "unaddressed"]
+    assert result["goals"][0]["keywords"] == ["hospital", "surg"]
+    assert (result["covered"], result["addressed"], result["coverage"]) == (1, 2, 0.5)
+    assert run_evals.topic_result(goals[2:], [], [INVESTING])["coverage"] is None
+
+
+def test_goal_keywords_skip_product_names_and_word_fragments() -> None:
+    name = "IncomeShield Disability Cover"
+    assert run_evals.GOAL_PATTERNS["protect income if unable to work"].search(name)
+    disclosure = run_evals.topic_text(f"{name} is not a real product.", name)
+    fragments = "A premium refund applies; normal pregnancy and childbirth are excluded."
+    goals = [
+        "protect income if unable to work",
+        "grow long-term wealth",
+        "save for children's education",
+    ]
+    texts = [disclosure, fragments]
+    assert statuses(run_evals.topic_result(goals, texts, texts)) == ["unaddressed"] * 3
+    unknown = run_evals.topic_result(["a goal outside the rubric"], texts, texts)
+    assert statuses(unknown) == ["unscored"]
+
+
+def test_every_synthetic_goal_matches_some_brochure(data_dir: Path) -> None:
+    seed = json.loads((data_dir / "seed_data.json").read_text(encoding="utf-8"))
+    goals = {goal for customer in seed["customers"] for goal in customer["financial_goals"]}
+    assert goals <= set(run_evals.GOAL_KEYWORDS)
+    texts: list[str] = []
+    for path in sorted((data_dir / "seed_brochures").glob("*.md")):
+        meta, body = parse_front_matter(path.read_text(encoding="utf-8"))
+        name = meta["product_name"]
+        texts += [run_evals.topic_text(content, name) for _, content in split_sections(body)]
+    assert len(texts) == 84
+    for goal in run_evals.GOAL_KEYWORDS:
+        assert statuses(run_evals.topic_result([goal], texts, texts)) == ["covered"], goal
+
+
 def test_exit_code_needs_full_accuracy_and_no_leaks() -> None:
     assert run_evals.exit_code({"eligibility_accuracy": 1.0, "leaked_chunks": 0}) == 0
     assert run_evals.exit_code({"eligibility_accuracy": 0.98, "leaked_chunks": 0}) == 1
@@ -118,6 +168,13 @@ async def test_an_offline_run_scores_every_case_and_writes_no_records(
     assert metrics["retrieval_precision"] == 1.0
     assert metrics["retrieval_cases"] == sum(1 for case in cases if case["expected_eligible"])
     assert metrics["run_latency_ms"]["count"] == 50
+    topics = metrics["goal_topics"]
+    assert topics["cases"] > 0
+    assert topics["goals_unscored"] == 0
+    assert 0 <= topics["goals_covered"] <= topics["goals_addressed"]
+    assert topics["coverage"] == topics["goals_covered"] / topics["goals_addressed"]
+    for case in report["cases"]:
+        assert (case["topics"] is None) == (not case["actual_eligible"])
     assert metrics["llm"]["status"] == "skipped"
     assert all(case["generation"] is None for case in report["cases"])
     assert await pitch_rows(seeded_engine) == []
@@ -125,6 +182,8 @@ async def test_an_offline_run_scores_every_case_and_writes_no_records(
     assert json.loads(json_path.read_text())["metrics"]["eligibility_accuracy"] == 1.0
     markdown = markdown_path.read_text()
     assert "| Eligibility accuracy | 100.0% (50/50) |" in markdown
+    assert "| Goal-topic coverage in the top-k chunks |" in markdown
+    assert "## Goals the top-k chunks missed" in markdown
     assert "| LLM metrics | skipped:" in markdown
     assert run_evals.exit_code(metrics) == 0
 

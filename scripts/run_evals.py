@@ -6,12 +6,15 @@ Usage:
         [--provider P --model M [--azure-endpoint URL] [--azure-api-version V]]
 
 Offline (without --provider and --model) the run measures eligibility accuracy, retrieval
-precision, retrieved chunks of ineligible products, and run latency, and marks the LLM metrics
-as skipped. With a provider and model, the API key comes from the LLM_API_KEY environment
-variable or a hidden prompt, never from the command line, and every case with an eligible
-product runs the workflow up to human approval. Runs use an in-memory checkpointer and
-persist=False, so they never write Pitch_Records. The exit status is 1 when eligibility accuracy
-is below 100% or any retrieved chunk belongs to an ineligible product.
+precision, retrieved chunks of ineligible products, goal-topic coverage, and run latency, and
+marks the LLM metrics as skipped. Retrieval precision checks the eligibility filter. Goal-topic
+coverage checks relevance: for each customer goal that an eligible product's brochure
+addresses, whether a top-k chunk contains one of the goal's keywords (GOAL_KEYWORDS). With a
+provider and model, the API key comes from the LLM_API_KEY environment variable or a hidden
+prompt, never from the command line, and every case with an eligible product runs the workflow
+up to human approval. Runs use an in-memory checkpointer and persist=False, so they never write
+Pitch_Records. The exit status is 1 when eligibility accuracy is below 100% or any retrieved
+chunk belongs to an ineligible product; goal-topic coverage is reported but never fails a run.
 """
 
 import argparse
@@ -20,8 +23,10 @@ import getpass
 import json
 import math
 import os
+import re
 import time
 import uuid
+from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -44,13 +49,102 @@ from app.agent.llm import (
 from app.agent.state import PitchRunContext, QueryEmbedder
 from app.config import Settings, get_settings
 from app.database import create_engine, create_session_factory
-from app.models import Customer
+from app.models import Customer, DocumentChunk, Product
 from app.observability import configure_logging, register_secret
 from app.rag.embeddings import Embedder
 
 REPORT_NAME = "eval_report"
 GENERATION_NODE = "generate_pitch"
 SKIPPED_REASON = "no LLM provider, model, and API key were supplied"
+NO_MISSED_GOALS = "None: a top-k chunk covered every goal that an eligible brochure addresses."
+
+# Topic and clause keywords for each financial goal in the synthetic data, as regular
+# expressions matched case-insensitively at the start of a word ("fund" does not match
+# "refund"). A chunk's own product name is removed before matching, so a disclosure that only
+# names "IncomeShield Disability Cover" does not count as disability content.
+MEDICAL_COST_KEYWORDS = (
+    "hospital",
+    "surg",
+    "intensive care",
+    "treatment",
+    "illness",
+    "diagnos",
+    "cancer",
+    "heart attack",
+    "stroke",
+)
+RETIREMENT_INCOME_KEYWORDS = (
+    "retire",
+    "annuit",
+    "pension",
+    "lifelong",
+    "income for life",
+    "regular income",
+)
+GOAL_KEYWORDS: dict[str, tuple[str, ...]] = {
+    "build an emergency fund": (
+        "withdraw",
+        "saving",
+        "saver",
+        "cash value",
+        "surrender",
+        "borrow",
+        "loan",
+    ),
+    "protect income if unable to work": (
+        "disabilit",
+        "cannot work",
+        "stop working",
+        "return to work",
+        "lost income",
+        "monthly benefit",
+    ),
+    "start long-term investing": (
+        "invest",
+        "equit",
+        "portfolio",
+        r"funds?\b",
+        "unit-linked",
+        "horizon",
+        "long-term",
+    ),
+    "grow long-term wealth": (
+        "invest",
+        "equit",
+        "portfolio",
+        r"funds?\b",
+        "grow",
+        "bonus",
+        "loyalty addition",
+    ),
+    "cover hospital costs": ("hospital", "surg", "intensive care", "day-care", "treatment"),
+    "cover major medical costs": MEDICAL_COST_KEYWORDS,
+    "cover medical costs": (*MEDICAL_COST_KEYWORDS, "outpatient", "health check"),
+    "protect family income": (
+        "family income",
+        "household income",
+        "death benefit",
+        "life cover",
+        "dependents",
+        r"dies?\b",
+    ),
+    "save for children's education": ("education", "milestone", "parent", "payout"),
+    "plan retirement income": RETIREMENT_INCOME_KEYWORDS,
+    "secure retirement income": RETIREMENT_INCOME_KEYWORDS,
+    "leave a legacy": (
+        "legacy",
+        "estate",
+        "beneficiar",
+        "death benefit",
+        "nominee",
+        "inherit",
+        "surviving",
+    ),
+}
+GOAL_PATTERNS = {
+    goal: re.compile(r"\b(?:" + "|".join(keywords) + ")", re.IGNORECASE)
+    for goal, keywords in GOAL_KEYWORDS.items()
+}
 
 
 @dataclass(frozen=True)
@@ -129,6 +223,66 @@ def retrieval_result(
     }
 
 
+def topic_text(content: str, product_name: str) -> str:
+    """Chunk text without its own product name, which would otherwise match goal keywords."""
+    if not product_name:
+        return content
+    return re.sub(re.escape(product_name), " ", content, flags=re.IGNORECASE)
+
+
+def topic_result(
+    goals: Sequence[str],
+    retrieved: Sequence[str],
+    available: Sequence[str],
+) -> dict[str, Any]:
+    """Score each goal against the top-k chunk texts and every eligible chunk text.
+
+    A goal is covered when a retrieved chunk matches its keywords, missed when only other
+    chunks of the eligible products match, unaddressed when none do, and unscored when it has
+    no GOAL_KEYWORDS entry. Coverage counts covered goals over covered and missed ones.
+    """
+    entries: list[dict[str, Any]] = []
+    for goal in goals:
+        pattern = GOAL_PATTERNS.get(goal)
+        if pattern is None:
+            entries.append({"goal": goal, "status": "unscored", "keywords": []})
+            continue
+        found = {match.group(0).lower() for text in retrieved for match in pattern.finditer(text)}
+        if found:
+            status = "covered"
+        elif any(pattern.search(text) for text in available):
+            status = "missed"
+        else:
+            status = "unaddressed"
+        entries.append({"goal": goal, "status": status, "keywords": sorted(found)})
+    statuses = Counter(entry["status"] for entry in entries)
+    addressed = statuses["covered"] + statuses["missed"]
+    return {
+        "goals": entries,
+        "covered": statuses["covered"],
+        "addressed": addressed,
+        "coverage": statuses["covered"] / addressed if addressed else None,
+    }
+
+
+def goal_topics(
+    values: Mapping[str, Any],
+    corpus: Mapping[str, Sequence[str]],
+) -> dict[str, Any]:
+    """Goal-topic coverage of one run: the customer's goals against its top-k chunks."""
+    retrieved = [
+        topic_text(chunk["content"], chunk["product_name"])
+        for chunk in values.get("retrieved_chunks") or []
+    ]
+    available = [
+        text
+        for product in values.get("eligible_products") or []
+        for text in corpus.get(product["code"], ())
+    ]
+    goals = (values.get("customer") or {}).get("financial_goals") or []
+    return topic_result(goals, retrieved, available)
+
+
 def generation_result(values: Mapping[str, Any]) -> dict[str, Any]:
     history = list(values.get("compliance_history") or [])
     usage = values.get("usage") or {}
@@ -152,8 +306,12 @@ async def evaluate_case(
     customer_id: int | None,
     context: PitchRunContext,
     llm: LLMTarget | None,
+    corpus: Mapping[str, Sequence[str]],
 ) -> dict[str, Any]:
-    """Run one case through the real workflow; offline runs stop before the model is called."""
+    """Run one case through the real workflow; offline runs stop before the model is called.
+
+    ``corpus`` maps product codes to their chunk texts (see ``topic_text``) for goal topics.
+    """
     result: dict[str, Any] = {
         "case_id": case["case_id"],
         "customer_ref": case["customer_ref"],
@@ -162,6 +320,7 @@ async def evaluate_case(
         "actual_eligible": [],
         "run_ms": None,
         "generation": None,
+        "topics": None,
     }
     if customer_id is None:
         result["mismatches"] = [f"customer {case['customer_ref']} is not in the database"]
@@ -195,6 +354,8 @@ async def evaluate_case(
     result["eligibility_match"] = not mismatches
     result["actual_eligible"] = [item["code"] for item in eligibility.get("eligible") or []]
     result["retrieval"] = retrieval_result(case, values.get("retrieved_chunks") or [])
+    if values.get("eligible_products"):
+        result["topics"] = goal_topics(values, corpus)
     if llm and values.get("eligible_products"):
         if error is None:
             result["generation"] = generation_result(values)
@@ -228,6 +389,24 @@ def llm_metrics(results: Sequence[Mapping[str, Any]], llm: LLMTarget | None) -> 
     }
 
 
+def topic_metrics(results: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """Goal-topic coverage over every case with an eligible product (see GOAL_KEYWORDS)."""
+    scored = [result["topics"] for result in results if result.get("topics")]
+    statuses = Counter(entry["status"] for topics in scored for entry in topics["goals"])
+    addressed = statuses["covered"] + statuses["missed"]
+    cases = [topics for topics in scored if topics["addressed"]]
+    full = sum(1 for topics in cases if topics["covered"] == topics["addressed"])
+    return {
+        "coverage": statuses["covered"] / addressed if addressed else None,
+        "goals_covered": statuses["covered"],
+        "goals_addressed": addressed,
+        "goals_unaddressed": statuses["unaddressed"],
+        "goals_unscored": statuses["unscored"],
+        "cases": len(cases),
+        "fully_covered_cases": full,
+    }
+
+
 def build_report(
     results: Sequence[Mapping[str, Any]],
     *,
@@ -249,6 +428,7 @@ def build_report(
         "retrieval_cases": len(precisions),
         "retrieved_chunks": sum(result["retrieval"]["retrieved"] for result in results),
         "leaked_chunks": sum(result["retrieval"]["leaked"] for result in results),
+        "goal_topics": topic_metrics(results),
         "run_latency_ms": latency_summary(run_times),
         "llm": llm_metrics(results, llm),
     }
@@ -270,6 +450,16 @@ def build_report(
     }
 
 
+async def load_corpus(session: AsyncSession) -> dict[str, list[str]]:
+    """Every chunk's text by product code, with the product's own name removed."""
+    query = select(Product.code, Product.name, DocumentChunk.content).select_from(DocumentChunk)
+    query = query.join(Product, Product.id == DocumentChunk.product_id)
+    corpus: dict[str, list[str]] = {}
+    for code, name, content in await session.execute(query.order_by(DocumentChunk.id)):
+        corpus.setdefault(code, []).append(topic_text(content, name))
+    return corpus
+
+
 async def evaluate_dataset(
     cases: Sequence[Mapping[str, Any]],
     *,
@@ -282,6 +472,7 @@ async def evaluate_dataset(
     """Evaluate every case against the seeded database without writing Pitch_Records."""
     async with session_factory() as session:
         rows = (await session.execute(select(Customer.customer_ref, Customer.id))).all()
+        corpus = await load_corpus(session)
     customer_ids = {ref: customer_id for ref, customer_id in rows}
     graph = build_graph(InMemorySaver())
     context = PitchRunContext(
@@ -296,7 +487,7 @@ async def evaluate_dataset(
         if llm and delay_seconds and index:
             await asyncio.sleep(delay_seconds)
         customer_id = customer_ids.get(case["customer_ref"])
-        results.append(await evaluate_case(graph, case, customer_id, context, llm))
+        results.append(await evaluate_case(graph, case, customer_id, context, llm, corpus))
     return build_report(results, settings=settings, llm=llm)
 
 
@@ -314,6 +505,8 @@ def summary_rows(report: Mapping[str, Any]) -> list[tuple[str, str]]:
     metrics = report["metrics"]
     accuracy = percent(metrics["eligibility_accuracy"])
     precision = percent(metrics["retrieval_precision"])
+    topics = metrics["goal_topics"]
+    goals = f"{topics['goals_covered']}/{topics['goals_addressed']} goals"
     rows = [
         (
             "Eligibility accuracy",
@@ -323,6 +516,14 @@ def summary_rows(report: Mapping[str, Any]) -> list[tuple[str, str]]:
         (
             "Retrieved chunks from ineligible products",
             f"{metrics['leaked_chunks']} of {metrics['retrieved_chunks']}",
+        ),
+        (
+            "Goal-topic coverage in the top-k chunks",
+            f"{percent(topics['coverage'])} ({goals} over {topics['cases']} cases)",
+        ),
+        (
+            "Cases with every addressed goal covered",
+            f"{topics['fully_covered_cases']} of {topics['cases']}",
         ),
         ("Run latency, mean / p50 / p95", latency_text(metrics["run_latency_ms"])),
     ]
@@ -359,6 +560,7 @@ def generation_text(generation: Mapping[str, Any] | None) -> str:
 
 def render_markdown(report: Mapping[str, Any]) -> str:
     settings = report["settings"]
+    unaddressed = report["metrics"]["goal_topics"]["goals_unaddressed"]
     lines = [
         "# Evaluation report",
         "",
@@ -372,6 +574,12 @@ def render_markdown(report: Mapping[str, Any]) -> str:
         "Run latency is the wall time of each workflow run: profile, eligibility, query embedding, "
         "and retrieval offline, plus generation and compliance checks when an LLM is used.",
         "",
+        "Retrieval precision checks the eligibility filter, and goal-topic coverage checks "
+        "relevance: a customer goal is covered when a top-k chunk contains one of its topic "
+        "or clause keywords (`GOAL_KEYWORDS` in `scripts/run_evals.py`), matched at word "
+        "starts after removing the chunk's own product name. Goals that no eligible brochure "
+        f"addresses are left out ({unaddressed} in this run).",
+        "",
         "## Mismatches",
         "",
     ]
@@ -380,12 +588,24 @@ def render_markdown(report: Mapping[str, Any]) -> str:
             lines += [f"- {item['case_id']}: {detail}" for detail in item["mismatches"]]
     else:
         lines.append("None: every case matched the expected eligibility decisions.")
+    missed = [
+        f"- {case['case_id']} ({case['customer_ref']}): {entry['goal']}"
+        for case in report["cases"]
+        if case.get("topics")
+        for entry in case["topics"]["goals"]
+        if entry["status"] == "missed"
+    ]
+    lines += ["", "## Goals the top-k chunks missed", "", *(missed or [NO_MISSED_GOALS])]
     header = ["Case", "Customer", "Eligible", "Match", "Retrieved", "Precision", "Leaked"]
-    lines += ["", "## Cases", "", table_row([*header, "Run ms", "Generation"])]
-    lines.append(table_row(["---"] * (len(header) + 2)))
+    lines += ["", "## Cases", "", table_row([*header, "Goals covered", "Run ms", "Generation"])]
+    lines.append(table_row(["---"] * (len(header) + 3)))
     for case in report["cases"]:
         retrieval = case["retrieval"]
         precision = "n/a" if retrieval["precision"] is None else percent(retrieval["precision"])
+        topics = case.get("topics") or {}
+        goals = "n/a"
+        if topics.get("addressed"):
+            goals = f"{topics['covered']}/{topics['addressed']}"
         cells = [
             case["case_id"],
             case["customer_ref"],
@@ -394,6 +614,7 @@ def render_markdown(report: Mapping[str, Any]) -> str:
             retrieval["retrieved"],
             precision,
             retrieval["leaked"],
+            goals,
             "n/a" if case["run_ms"] is None else f"{case['run_ms']:.1f}",
             generation_text(case["generation"]),
         ]
