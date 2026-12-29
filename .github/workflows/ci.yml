@@ -82,6 +82,9 @@ jobs:
             bash .github/annotate.sh "pytest" pytest.tail
             exit 1
           fi
+          awk '/^=+ warnings summary =+$/ {p = 1; next} /^-- Docs:/ {p = 0} p' pytest.log > pytest.warnings
+          head -c 7000 pytest.warnings > pytest.warnings.head
+          bash .github/annotate.sh "pytest warnings" pytest.warnings.head warning
           echo "::notice title=pytest::$(grep -E '[0-9]+ (passed|failed)' pytest.log | tail -n 1)"
       - name: Require full coverage of the eligibility engine
         run: |

@@ -1,17 +1,20 @@
 """GraphQL tests against a seeded database (Requirement 15)."""
 
 import json
+import logging
 from collections.abc import AsyncIterator
 from typing import Any
 
 import httpx
 import pytest
+import structlog
 from sqlalchemy import event
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from app.graphql import resolvers
 from app.graphql.schema import MAX_QUERY_DEPTH
 from app.main import AppServices, create_app
+from app.observability import configure_logging
 from app.pitch_service import PitchService
 from tests.fakes import ScriptedChatModel, prohibited_draft
 from tests.support import build_service, customer_id, llm_config
@@ -163,9 +166,10 @@ async def test_approve_pitch_errors(gql: GraphQLClient, thread: str, code: str) 
     assert error_code(result) == code
 
 
-async def test_unexpected_errors_are_masked(
+async def test_unexpected_errors_are_masked_and_logged(
     gql: GraphQLClient,
     monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     async def explode(self: resolvers.Loaders, ids: list[int]) -> list[Any]:
         raise RuntimeError("database exploded: secret detail")
@@ -173,11 +177,24 @@ async def test_unexpected_errors_are_masked(
     monkeypatch.setattr(resolvers.Loaders, "_advisors", explode)
     target = await customer_id(gql.engine, "CUST-0002")
     query = "query($id: ID!) { customer(id: $id) { advisor { advisorCode } } }"
-    result = await gql.execute(query, {"id": str(target)})
+    configure_logging("INFO")
+    try:
+        result = await gql.execute(query, {"id": str(target)})
+        output = capsys.readouterr().out
+    finally:
+        root = logging.getLogger()
+        for handler in [h for h in root.handlers if h.get_name() == "smart-pitch-json"]:
+            root.removeHandler(handler)
+        structlog.reset_defaults()
     error = result["errors"][0]
     assert error["message"] == "Internal server error"
     assert error["extensions"]["code"] == "INTERNAL_SERVER_ERROR"
     assert "secret detail" not in json.dumps(result)
+    events = [json.loads(line) for line in output.splitlines() if line.startswith("{")]
+    [logged] = [item for item in events if item["event"] == "graphql.unexpected_error"]
+    assert logged["error_type"] == "RuntimeError"
+    assert logged["request_id"]
+    assert "database exploded" in logged["exception"]
 
 
 async def test_queries_deeper_than_the_limit_are_rejected(gql: GraphQLClient) -> None:

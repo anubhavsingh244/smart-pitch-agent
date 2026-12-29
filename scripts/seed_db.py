@@ -26,6 +26,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 from app.config import Settings, get_settings
 from app.database import create_engine
 from app.models import EMBEDDING_DIM, Advisor, Customer, DocumentChunk, Policy, Product
+from app.observability import configure_logging
 from app.rag.chunker import (
     BrochureChunk,
     BrochureFormatError,
@@ -417,21 +418,11 @@ async def run(
     return report
 
 
-def _configure_logging() -> None:
-    structlog.configure(
-        processors=[
-            structlog.processors.add_log_level,
-            structlog.processors.TimeStamper(fmt="iso", utc=True),
-            structlog.processors.JSONRenderer(),
-        ],
-    )
-
-
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Seed PostgreSQL with the synthetic dataset.")
     parser.add_argument("--data-dir", type=Path, default=None)
     args = parser.parse_args(argv)
-    _configure_logging()
+    configure_logging(get_settings().log_level)
     try:
         asyncio.run(run(args.data_dir))
     except SeedError as exc:

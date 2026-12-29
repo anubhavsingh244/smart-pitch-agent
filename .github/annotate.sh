@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Print a text file as GitHub error annotations so CI failures are readable on the run page.
-# Usage: bash .github/annotate.sh <title> <file>
+# Print a text file as GitHub annotations so CI output is readable on the run page.
+# Usage: bash .github/annotate.sh <title> <file> [error|warning|notice]
 set -euo pipefail
 title="$1"
 file="$2"
+level="${3:-error}"
 if [ ! -s "$file" ]; then
   exit 0
 fi
@@ -16,6 +17,6 @@ for part in "$workdir"/part_*; do
     break
   fi
   body="$(sed -e 's/%/%25/g' -e 's/\r/%0D/g' "$part" | sed -e ':a' -e 'N' -e '$!ba' -e 's/\n/%0A/g')"
-  echo "::error title=${title} (${index})::${body}"
+  echo "::${level} title=${title} (${index})::${body}"
 done
 rm -rf "$workdir"
