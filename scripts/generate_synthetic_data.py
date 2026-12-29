@@ -514,21 +514,30 @@ ADVISORS = (
 )
 
 FIRST_NAMES = (
-    "Aarav", "Amara", "Bianca", "Caleb", "Chloe", "Dev", "Elena", "Farah", "Felix", "Grace",
-    "Hana", "Isaac", "Ivy", "Jonah", "Kavya", "Leo", "Lina", "Mateo", "Maya", "Nadia",
-    "Noah", "Omar", "Priya", "Quinn", "Rafael", "Sara", "Tariq", "Uma", "Victor", "Zara",
-)  # fmt: skip
+    *"Aarav Amara Bianca Caleb Chloe Dev Elena Farah Felix Grace".split(),
+    *"Hana Isaac Ivy Jonah Kavya Leo Lina Mateo Maya Nadia".split(),
+    *"Noah Omar Priya Quinn Rafael Sara Tariq Uma Victor Zara".split(),
+)
 LAST_NAMES = (
-    "Abbott", "Bennett", "Castillo", "Dawson", "Ellis", "Fischer", "Garcia", "Hughes",
-    "Iyer", "Jensen", "Kapoor", "Lambert", "Mendes", "Nakamura", "Osei", "Patel", "Quint",
-    "Russo", "Silva", "Tanaka", "Usman", "Varga", "Walsh", "Yilmaz", "Zhang",
-)  # fmt: skip
+    *"Abbott Bennett Castillo Dawson Ellis Fischer Garcia Hughes Iyer".split(),
+    *"Jensen Kapoor Lambert Mendes Nakamura Osei Patel Quint Russo".split(),
+    *"Silva Tanaka Usman Varga Walsh Yilmaz Zhang".split(),
+)
 CITIES = ("Riverton", "Lakeside", "Maple Grove", "Harborview", "Pinecrest", "Stonebridge")
 OCCUPATIONS = (
-    "accountant", "civil engineer", "graphic designer", "nurse", "pharmacist", "retail manager",
-    "schoolteacher", "software developer", "small business owner", "electrician", "chef",
+    "accountant",
+    "chef",
+    "civil engineer",
+    "electrician",
+    "graphic designer",
     "logistics coordinator",
-)  # fmt: skip
+    "nurse",
+    "pharmacist",
+    "retail manager",
+    "schoolteacher",
+    "small business owner",
+    "software developer",
+)
 GOALS_BY_BAND = {
     "young": (
         "build an emergency fund",
@@ -1013,8 +1022,10 @@ def check_coverage(
     )
     if not lapsed_conflict:
         problems.append("no case with a lapsed policy in a conflicting category")
-    seen_rules = {code for case in cases for codes in case["expected_ineligible"].values()}
-    seen_rules = {rule for case in cases for c in case["expected_ineligible"].values() for rule in c}
+    seen_rules: set[str] = set()
+    for case in cases:
+        for codes in case["expected_ineligible"].values():
+            seen_rules.update(codes)
     for rule in RULE_ORDER:
         if rule not in seen_rules:
             problems.append(f"no case fails rule {rule}")

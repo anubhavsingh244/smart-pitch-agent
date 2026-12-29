@@ -17,7 +17,7 @@ jobs:
     name: Lint (ruff)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.12"
@@ -25,7 +25,12 @@ jobs:
       - name: ruff check
         run: uv run ruff check --output-format=github .
       - name: ruff format
-        run: uv run ruff format --check --diff .
+        if: success() || failure()
+        run: |
+          if ! uv run ruff format --check --diff . > format.diff 2>&1; then
+            bash .github/annotate.sh "ruff format" format.diff
+            exit 1
+          fi
 
   test:
     name: Tests (pytest)
@@ -57,21 +62,30 @@ jobs:
       TEST_DATABASE_URL: postgresql+asyncpg://pitch:pitch_ci@localhost:5432/pitch_test
       TEST_REDIS_URL: redis://localhost:6379/15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.12"
       - run: uv sync
       - name: pytest
-        run: uv run pytest --cov --cov-report=term-missing
+        run: |
+          if ! uv run pytest --cov --cov-report=term-missing 2>&1 | tee pytest.log; then
+            tail -c 30000 pytest.log > pytest.tail
+            bash .github/annotate.sh "pytest" pytest.tail
+            exit 1
+          fi
       - name: Require full coverage of the eligibility engine
-        run: uv run coverage report --include=app/eligibility.py --fail-under=100
+        run: |
+          if ! uv run coverage report --include=app/eligibility.py --fail-under=100 > cov.txt; then
+            bash .github/annotate.sh "eligibility coverage" cov.txt
+            exit 1
+          fi
 
   docker:
     name: Docker build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Generate the synthetic dataset copied into the API image
         run: python3 scripts/generate_synthetic_data.py
       - uses: docker/setup-buildx-action@v3
