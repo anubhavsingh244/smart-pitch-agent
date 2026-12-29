@@ -34,8 +34,7 @@ async def test_upgrade_creates_tables_extension_and_indexes(engine: AsyncEngine)
     extension_sql = "SELECT extname FROM pg_extension WHERE extname = 'vector'"
     assert await _scalars(engine, extension_sql) == ["vector"]
     index_sql = (
-        "SELECT indexdef FROM pg_indexes "
-        "WHERE indexname = 'ix_document_chunks_embedding_hnsw'"
+        "SELECT indexdef FROM pg_indexes WHERE indexname = 'ix_document_chunks_embedding_hnsw'"
     )
     [definition] = await _scalars(engine, index_sql)
     assert "USING hnsw" in str(definition)

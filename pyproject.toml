@@ -46,6 +46,8 @@ package = false
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+# The spec documents contain illustrative code blocks that are not meant to be formatted.
+extend-exclude = [".kiro"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B"]
