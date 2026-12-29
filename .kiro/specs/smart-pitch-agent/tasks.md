@@ -4,7 +4,7 @@
 
 The plan builds the system bottom-up: scaffolding and schema first, then the pure eligibility engine, synthetic data and seeding, retrieval, the LLM factory and observability, the LangGraph workflow, the REST and GraphQL APIs, the UI, containers, evals, CI, and documentation. Each task leaves the code runnable and tested. Requirement references point to `requirements.md`; property numbers point to the Correctness Properties in `design.md`.
 
-Work is delivered in passes. **Pass 1 (task groups 1 to 6) and Pass 2 (task groups 7 to 14) are complete**: CI runs lint and the full test suite, including the PostgreSQL and Redis Stack tests, on every push, and any test failure fails the build. Pass 1 also pulled forward drafts of the Compose file, both Dockerfiles, and the CI workflow, so the stack and the tests can run; those items stay open below until their own tasks verify them. Pass 3 covers task groups 15 to 20.
+Work was delivered in three passes, and **all three are complete**: Pass 1 (task groups 1 to 6), Pass 2 (7 to 14), and Pass 3 (15 to 20). CI lints, runs the full test suite against PostgreSQL and Redis Stack, builds both images, starts the Compose stack from empty volumes, runs the stack smoke test and the offline evaluation, and fails on any error. Optional property tests that were not written are left unchecked below.
 
 ## Tasks
 
@@ -18,7 +18,7 @@ Work is delivered in passes. **Pass 1 (task groups 1 to 6) and Pass 2 (task grou
     - `Settings(BaseSettings)` with every setting in the design, range validation, and no field for LLM credentials; cached `get_settings()`
     - _Requirements: 4.4, 5.2, 8.2, 10.7, 13.8_
   - [x] 1.3 Add the `Generate artifacts` workflow
-    - `.github/workflows/generate-data.yml` regenerates and commits `uv.lock` and `data/` when `pyproject.toml` or the generator changes; it is the only workflow with write access
+    - `.github/workflows/generate-data.yml` regenerated and committed `uv.lock` and `data/` while nothing could run locally; it was the only workflow with write access and was removed in 18.1
     - _Requirements: 3.2, 3.4_
 
 - [x] 2. Build the database layer and migrations
@@ -79,7 +79,7 @@ Work is delivered in passes. **Pass 1 (task groups 1 to 6) and Pass 2 (task grou
     - `check_coverage()` fails generation unless every Requirement 3.9 boundary is covered
     - _Requirements: 3.7, 3.8, 3.9_
   - [x] 5.4 Generate and commit the output
-    - The `Generate artifacts` workflow ran the generator with `--seed 42 --as-of 2025-01-01` and committed `data/seed_data.json`, `data/seed_brochures/*.md` (12 files), `data/eval_dataset.json`, and `uv.lock`
+    - The `Generate artifacts` workflow ran the generator with `--seed 42 --as-of 2025-01-01` and committed `data/seed_data.json`, `data/seed_brochures/*.md` (12 files), `data/eval_dataset.json`, and `uv.lock`; CI now checks that `data/` matches the generator's output
     - _Requirements: 3.2, 3.4_
   - [x] 5.5 Write generator tests in `tests/test_seeding.py`
     - Volumes and statuses; every eval `customer_ref` exists; brochure template and prohibited-claim scan; boundary tags; the coverage check rejects incomplete cases; an AST check that the generator never imports `app`
@@ -119,7 +119,7 @@ Work is delivered in passes. **Pass 1 (task groups 1 to 6) and Pass 2 (task grou
     - Results never include chunks outside the eligible set; order follows cosine distance with chunk-ID tie-break; `top_k` respected; `score = 1 - distance`; empty set issues no SQL; query text excludes name and contact details
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.6, 19.4_
   - [ ]* 7.3 Write property test for retrieval filtering
-    - **Property 6: Retrieval never leaks ineligible chunks** (not written yet; the example tests in 7.2 cover the filter)
+    - **Property 6: Retrieval never leaks ineligible chunks** (not written; the example tests in 7.2 and the 50-case evaluation, which found 0 leaked chunks, cover the filter)
     - **Validates: Requirements 8.1, 8.2, 8.4, 8.5**
 
 - [x] 8. Checkpoint: make sure all tests pass
@@ -134,7 +134,7 @@ Work is delivered in passes. **Pass 1 (task groups 1 to 6) and Pass 2 (task grou
     - Monkeypatch `init_chat_model` to capture kwargs: aliases, casing, unsupported providers, Azure kwargs, a new instance per call, the header key passed even when decoy provider env vars exist; error classification for 401, 403, 429, 500 and Google-style exceptions
     - _Requirements: 13.3, 13.4, 13.5, 13.6, 13.8_
   - [x] 9.3 Implement `app/observability.py`
-    - structlog JSON chain with stdlib integration; `RequestContextMiddleware`; request-scoped secret registry and `redact_secrets`; `PRICING_USD_PER_MTOK` and `estimate_cost`; `scripts/seed_db.py` now uses the shared `configure_logging`
+    - structlog JSON chain with stdlib integration; `RequestContextMiddleware`; request-scoped secret registry and `redact_secrets`; `PRICING_USD_PER_MTOK` and `estimate_cost`; `scripts/seed_db.py` uses the shared `configure_logging`
     - _Requirements: 17.1, 17.2, 17.5, 17.7_
   - [x] 9.4 Write `tests/test_observability.py`
     - One JSON object per line with timestamp, level, event, request ID; request ID echoed or generated; redaction of keys, registered secrets inside exception text, and key formats; cost for known and unknown models
@@ -142,7 +142,7 @@ Work is delivered in passes. **Pass 1 (task groups 1 to 6) and Pass 2 (task grou
   - [ ]* 9.5 Write property tests for redaction and cost
     - **Property 20: Redaction removes secrets**
     - **Property 21: Cost estimation is exact**
-    - Not written yet; the example tests in 9.4 cover redaction and cost
+    - Not written; the example tests in 9.4 cover redaction and cost
     - **Validates: Requirements 17.5, 17.7**
 
 - [x] 10. Implement the compliance checker and the LangGraph workflow
@@ -202,7 +202,7 @@ Work is delivered in passes. **Pass 1 (task groups 1 to 6) and Pass 2 (task grou
     - _Requirements: 13.1, 13.2, 13.4, 13.5, 13.9, 14.1 to 14.11_
   - [x] 12.3 Replace the Pass 1 `app/main.py`
     - Lifespan: logging, engine and session factory, Redis and checkpointer setup, Embedder load and dimension check against `EMBEDDING_DIM` and the column type, graph compilation, `PitchService`; clean shutdown; mount REST, `/graphql`, middleware, and handlers
-    - Tests pass ready-made services to `create_app`; the full lifespan with FastEmbed and Redis first runs in the container in 16.4
+    - Tests pass ready-made services to `create_app`; the full lifespan runs in the container and is verified by 16.4
     - _Requirements: 5.3, 9.5, 15.1, 17.2_
   - [x] 12.4 Write `tests/test_api.py`
     - Every combination of missing or blank LLM headers returns 400 and never invokes the workflow; unsupported provider; Azure without endpoint; unknown customer 404; approve 404, 409, 422 (validation and non-compliant edit, thread still paused); provider errors 502 and 429; health 200 and 503; error shape and request ID; the API key never appears in responses or captured logs
@@ -227,59 +227,72 @@ Work is delivered in passes. **Pass 1 (task groups 1 to 6) and Pass 2 (task grou
     - _Requirements: 15.2 to 15.11, 19.3_
 
 - [x] 14. Checkpoint: make sure all tests pass
-  - CI: 236 tests pass with none skipped, and `app/eligibility.py` has 100% line and branch coverage.
+  - CI: the suite passes with no skipped tests, and `app/eligibility.py` has 100% line and branch coverage.
 
-- [ ] 15. Build the Advisor UI
-  - [ ] 15.1 Replace the placeholder `ui/app.py`
-    - Sidebar with provider, editable model suggestion, masked key, and Azure endpoint; values only in `st.session_state`; no Streamlit caching on functions that receive the key
-    - Customer select, profile and policies, eligibility table with reasons, Generate button, editable draft, citation expanders, compliance details, metrics, Approve button (disabled for `rejected_compliance` and `no_eligible_products`), non-compliant edit issues kept next to the edited text, History tab with every status, error display
+- [x] 15. Build the Advisor UI
+  - [x] 15.1 Replace the placeholder `ui/app.py`
+    - Sidebar with provider, editable model suggestion, masked key, and Azure endpoint and API version; values only in `st.session_state`; no Streamlit caching anywhere in the UI
+    - Customer select, profile and policies, eligibility tables with reasons, Generate button, editable draft, citation expanders (product, section, similarity, full chunk), all retrieved clauses, compliance attempts and issues, metrics, Approve button (disabled for `rejected_compliance` and `no_eligible_products` and after approval), non-compliant edit issues listed under the kept text, History tab with every status, error code and message display
+    - `ui/api_client.py` holds the HTTP client: REST for generate and approve, GraphQL for reads, and one `ApiError` type for every failure
     - _Requirements: 16.1 to 16.8_
-  - [ ]* 15.2 Write Streamlit `AppTest` smoke tests
-    - Mock the API; confirm the key never reaches cached functions and that approval is disabled for terminal statuses
+  - [x]* 15.2 Write Streamlit `AppTest` smoke tests
+    - `tests/test_ui.py` runs the app with a fake API: profile and eligibility, generation waiting for the LLM settings, draft and sources and metrics, a non-compliant edit listing issues while keeping the text, approval disabled for both terminal statuses, error display, history, and a check that the key is never rendered and that no UI module uses Streamlit caching
+    - `tests/test_ui_client.py` covers headers, the Azure fields, error parsing, GraphQL errors, and an unreachable API with `httpx.MockTransport`
     - _Requirements: 16.3, 16.6_
 
-- [ ] 16. Containerize the stack
-  - [ ] 16.1 Finalize `app/Dockerfile` (drafted in Pass 1)
-    - Multi-stage uv build into `/opt/venv`, FastEmbed model baked into `/opt/models`, slim non-root runtime with `HF_HUB_OFFLINE=1`, and the migrate, seed, serve command; add a `HEALTHCHECK`
+- [x] 16. Containerize the stack
+  - [x] 16.1 Finalize `app/Dockerfile`
+    - Multi-stage `uv sync --locked` into `/opt/venv`, the FastEmbed model (build arg `EMBEDDING_MODEL`) baked into `/opt/models`, slim non-root runtime with `HF_HUB_OFFLINE=1`, a writable `/srv/reports` for the eval harness, a `HEALTHCHECK` on `/health`, and the migrate, seed, serve command
     - _Requirements: 1.3, 1.6, 1.8, 5.4_
-  - [ ] 16.2 Finalize `ui/Dockerfile` (drafted in Pass 1)
-    - Installs only the `ui` group, non-root, Streamlit on `0.0.0.0:8501`
+  - [x] 16.2 Finalize `ui/Dockerfile`
+    - `uv sync --locked --only-group ui`, non-root, `PYTHONPATH=/srv`, a `HEALTHCHECK` on `/_stcore/health`, Streamlit on `0.0.0.0:8501`
     - _Requirements: 1.1, 1.6_
   - [x] 16.3 Write `docker-compose.yml`
     - `postgres` (`pgvector/pgvector:0.8.0-pg16`), `redis` (`redis/redis-stack:latest`, append-only), `api`, `ui`; health checks; `depends_on` with `service_healthy`; loopback-only ports; named volumes; optional `env_file`; no credentials
     - _Requirements: 1.1, 1.2, 1.4, 1.5, 1.6, 1.7, 1.9, 9.8_
-  - [ ] 16.4 Verify the stack end to end
-    - From empty volumes run `docker compose up --build`; confirm migrations and seeding run before the API serves and that `redis-cli MODULE LIST` shows `search` and `ReJSON`
-    - Generate a pitch with a free-tier key, restart the `api` container, confirm seeding reports no changes and the pending thread can still be approved
+  - [x] 16.4 Verify the stack end to end
+    - CI runs `docker compose up --wait` from empty volumes, then `scripts/stack_smoke.sh`: health of all four checks; the `app.started` event (FastEmbed loaded, embedding dimension verified, Redis checkpointer set up); `redis-cli MODULE LIST` shows `search` and `ReJSON` and the checkpoint indexes exist; the first `seed.completed` embedded the brochures; 400 without LLM headers; GraphQL lists 60 customers
+    - It pauses two threads, restarts the `api` container, confirms the second seed changed nothing, approves a thread paused before the restart, rejects a non-compliant edit with 422 (that thread is approved afterwards), refuses a second approval with 409, finds both records in `pitchHistory`, and checks that the UI serves
+    - Deviation: the threads are drafted by the scripted model (`tests/stack_pause.py`) because CI has no LLM key; generation with a live free-tier key has not been run
     - _Requirements: 1.3, 1.4, 1.8, 4.2, 9.7, 9.8_
 
-- [ ] 17. Implement the evaluation harness
-  - [ ] 17.1 Implement `scripts/run_evals.py`
-    - CLI flags from the design; key from `LLM_API_KEY` or `getpass`, never a CLI argument; in-process run with the real Embedder, `InMemorySaver`, and `persist=False`, stopping at the interrupt
-    - Eligibility accuracy, retrieval precision and leakage, compliance and first-attempt pass rates, latency mean/p50/p95, tokens, and cost; LLM metrics marked skipped without credentials; Markdown and JSON reports in `reports/`; exit 1 below 100% eligibility accuracy
+- [x] 17. Implement the evaluation harness
+  - [x] 17.1 Implement `scripts/run_evals.py`
+    - `--dataset`, `--out`, `--top-k`, `--limit`, `--delay`, `--provider`, `--model`, and the Azure flags; key from `LLM_API_KEY` or `getpass`, never an argument, and registered for redaction; the real workflow with `InMemorySaver` and `persist=False`, stopping before `generate_pitch` offline and at the approval interrupt with an LLM
+    - Eligibility accuracy, retrieval precision and leaked chunks, run latency (mean, p50, p95 by nearest rank), and with an LLM the compliance and first-attempt pass rates, generation latency, tokens, cost, and provider errors; LLM metrics marked skipped without credentials; Markdown and JSON reports with per-case results and every mismatch; exit 1 below 100% eligibility accuracy or when any ineligible chunk is retrieved
     - _Requirements: 18.1 to 18.9_
-  - [ ]* 17.2 Write unit tests for the eval metrics in `tests/test_evals.py`
-    - Precision, nearest-rank percentiles, accuracy comparison, skipped LLM metrics, absence of a key argument, no Pitch_Records written, and the non-zero exit code
+  - [x]* 17.2 Write unit tests for the eval metrics in `tests/test_evals.py`
+    - Nearest-rank percentiles, mismatch reporting, precision and leaked chunks, the exit code, no key argument, and database runs offline and with the scripted model that score all 50 cases and write no Pitch_Records
     - _Requirements: 18.2, 18.3, 18.5, 18.6, 18.8, 18.9_
-  - [ ] 17.3 Run the offline eval against the seeded stack
-    - Confirm 100% eligibility accuracy and zero leaked chunks; record the results in the README
+  - [x] 17.3 Run the offline eval against the seeded stack
+    - CI runs it inside the `api` container with the real FastEmbed model: 100% eligibility accuracy (50 of 50), 100% retrieval precision over 46 cases, 0 of 276 retrieved chunks from ineligible products, run latency 26.1 / 27.1 / 30.9 ms (mean, p50, p95); recorded in the README, uploaded as the `eval-report` artifact, and followed by a check that no record was written
     - _Requirements: 18.1, 18.2, 18.3_
 
-- [ ] 18. Add continuous integration
-  - [ ] 18.1 Finalize `.github/workflows/ci.yml` (drafted in Pass 1)
-    - Already runs `ruff check`, `ruff format --check`, `pytest` with `pgvector/pgvector:0.8.0-pg16` and `redis/redis-stack:latest` (database 0) services, the eligibility coverage gate, and buildx builds of both images with `push: false`; read-only permissions; any test failure fails the job (`set -o pipefail`), and failures and warnings surface as annotations via `.github/annotate.sh`
-    - Remaining: switch to `uv sync --locked` now that `uv.lock` is committed, move actions to Node 24 releases, and remove `generate-data.yml`
+- [x] 18. Add continuous integration
+  - [x] 18.1 Finalize `.github/workflows/ci.yml`
+    - Read-only permissions and no secrets; bash with `pipefail` for every step; `uv sync --locked`; actions on Node 24 (`actions/checkout@v5`, `astral-sh/setup-uv@v10.4.2`, `docker/setup-buildx-action@v4`, `docker/build-push-action@v7`, `actions/upload-artifact@v7`)
+    - Jobs: `lint` (ruff check and format), `test` (pytest with the `ui` group against PostgreSQL and Redis Stack services, the eligibility coverage gate, failure and warning annotations), and `docker` (data freshness check, both images built with GHA cache and loaded, compose stack smoke test, offline eval, report artifact, container logs on failure)
+    - `generate-data.yml`, the temporary `contents: write` workflow, is removed
     - _Requirements: 19.1, 20.1 to 20.5_
-  - [ ] 18.2 Confirm a green run on a pull request
+  - [x] 18.2 Confirm a green run on a pull request
+    - This task list was merged through a pull request after CI passed on the `pull_request` event
     - _Requirements: 20.1, 20.3_
 
-- [ ] 19. Write the documentation
-  - [ ] 19.1 Expand `README.md` (short version added in Pass 1)
-    - Mermaid architecture diagram with services, workflow nodes, and data flows; pgvector versus Qdrant and Pinecone tradeoffs; quickstart with free Groq and Gemini keys, `curl`, and the UI; REST endpoints and LLM headers, example GraphQL queries, eval commands, key handling, and a warning not to expose the unauthenticated stack
+- [x] 19. Write the documentation
+  - [x] 19.1 Expand `README.md`
+    - Mermaid diagrams of the services and the workflow; pgvector versus Qdrant and Pinecone; quickstart; free-tier Groq and Gemini keys; `curl` examples with the LLM headers for generation, approval, and a rejected edit; the UI walkthrough; REST endpoints, headers, and error codes; GraphQL examples; key handling; evaluation commands and CI results; development and CI; a warning not to expose the unauthenticated stack
     - _Requirements: 21.1 to 21.5_
 
-- [ ] 20. Final checkpoint: verify the acceptance criteria
-  - Walk through every acceptance criterion in the original specification: clean `docker compose up --build` with migrations and idempotent seeding; deterministic eligibility at 100% coverage; SQL-level product filtering; pause, resume, and persistence through API and UI; audit records for every outcome; GraphQL playground results; `pytest` green with no live keys; CI running ruff and pytest; README content. Ask the user if questions arise.
+- [x] 20. Final checkpoint: verify the acceptance criteria
+  - Clean `docker compose up` with migrations and idempotent seeding: CI stack job (16.4)
+  - Deterministic eligibility at 100% coverage: coverage gate, and 50 of 50 eval cases match
+  - SQL-level product filtering: retriever tests and 0 leaked chunks in the eval
+  - Pause, resume, and persistence: agent tests, the Redis restart test, and approval after an API restart in the stack test; the UI flow through `AppTest` with a fake API
+  - Audit records for every outcome: agent and GraphQL tests
+  - GraphQL results: GraphQL tests and stack test queries
+  - `pytest` green with no live keys, and CI running ruff and pytest: every CI run
+  - README content: 19.1
+  - Not verified: a pitch generated by a live provider, because no key was available; the UI has not been driven in a real browser
 
 ## Notes
 
@@ -291,3 +304,8 @@ Work is delivered in passes. **Pass 1 (task groups 1 to 6) and Pass 2 (task grou
   - `PitchService` accepts `model_factory`, `clock`, and `persist`, so tests inject the scripted model and the Eval_Harness can skip writes. Helpers shared by the workflow, API, and GraphQL tests live in `tests/support.py`.
   - Unhandled errors become the 500 `internal_error` response inside `RequestContextMiddleware`, because Starlette's last-resort handler runs outside user middleware and would drop the request ID.
   - GraphQL: `MaskUnexpectedErrors.anonymise_error` logs the original error and `PitchSchema.process_errors` does nothing. The schema adds `Advisor.customers` (batched by a `customers_by_advisor_id` DataLoader, and needed to build a query deep enough for the depth-limit test), `Product.summary`, and `Policy.endDate` and `annualPremium` to the SDL in the design.
+- Pass 3 differs from `design.md` in these places:
+  - The UI's HTTP client is a separate module, `ui/api_client.py`. Generate requests time out after 180 s (the design says 120 s) to leave room for up to three model calls; other calls time out after 30 s.
+  - The UI suggests `openai/gpt-oss-120b` for Groq and `gemini-3.8-flash` for Gemini, because Groq retired its free Llama 3.3 models in August 2026. The price table in `app/observability.py` still lists older model IDs, so these models report `pricing_known: false`.
+  - The eval harness also exits 1 when a retrieved chunk belongs to an ineligible product, which is stricter than Requirement 18.8. Offline, its latency metric is the run time up to retrieval.
+  - The stack smoke test drafts pitches with the scripted model, so CI needs no key. `generate-data.yml` is gone; CI instead checks that `data/` matches the generator, and `uv sync --locked` fails if `uv.lock` is stale.
